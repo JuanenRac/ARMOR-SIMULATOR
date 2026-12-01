@@ -95,6 +95,8 @@ class ShimTests(unittest.TestCase):
         self.assertEqual([item[4] for item in inverter], ["L", "L", "L", "B", "L"])
         self.assertEqual(inverter[3][5][5], "1")       # the mains-loss flag of QPIWS
         self.assertEqual(len(inverter[0][3].split()), 20)
+        fields = inverter[0][3].split()   # the thirteenth field is on the battery side: the PV power over the battery voltage
+        self.assertEqual(int(fields[12]), round(int(fields[19]) / float(fields[8])))
         self.assertEqual(len(bytes.fromhex(batteries[0][3])) > 0, True)
 
     def test_the_solar_shim_may_print_its_own_topics_only(self):

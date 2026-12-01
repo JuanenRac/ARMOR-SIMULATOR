@@ -62,10 +62,12 @@ def _qpigs(reading: dict) -> str:
     """The QPIGS reply text an inverter of the Voltronic family says for a simulated reading (the standard arrangement, with the PV power in the last field)."""
     current = reading["battery_a"]
     bits = ("1" if reading["load_on"] else "0")
+    # the thirteenth field is the current the panels' charger puts on the battery side (the power over the battery voltage), not the current of the panels
+    pv_to_battery = reading["pv_w"] / reading["battery_v"] if reading["battery_v"] > 0 else 0
     status = f"000{bits}0{'1' if reading['pv_charging'] else '0'}{'1' if reading['pv_charging'] else '0'}{'1' if reading['ac_charging'] else '0'}"
     fields = [f"{reading['grid_v']:05.1f}", f"{reading['grid_hz']:04.1f}", f"{reading['out_v']:05.1f}", f"{reading['out_hz']:04.1f}", f"{reading['out_va']:04d}", f"{reading['out_w']:04d}",
               f"{reading['load_percent']:03d}", "380", f"{reading['battery_v']:05.2f}", f"{round(max(current, 0)):03d}", f"{reading['battery_percent']:03d}", f"{reading['heatsink_c']:04d}",
-              f"{round(reading['pv_a']):04d}", f"{reading['pv_v']:05.1f}", f"{reading['battery_v']:05.2f}", f"{round(max(-current, 0)):05d}", status, "00", "00", f"{reading['pv_w']:05d}"]
+              f"{round(pv_to_battery):04d}", f"{reading['pv_v']:05.1f}", f"{reading['battery_v']:05.2f}", f"{round(max(-current, 0)):05d}", status, "00", "00", f"{reading['pv_w']:05d}"]
     return " ".join(fields)
 
 
