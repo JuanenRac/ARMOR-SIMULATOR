@@ -90,8 +90,10 @@ def _reachable(port: int) -> bool:
         return True
 
 
-def post(url: str, bearer: str, body: dict) -> tuple[int, bytes]:
-    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={"Authorization": f"Bearer {bearer}", "Content-Type": "application/json"})
+def post(url: str, bearer: str, body: dict, cookie: str = "") -> tuple[int, bytes]:
+    """A POST with the operator token, or with the session cookie of the administrator when one is given (making a camera is the administrator's)."""
+    who = {"Cookie": cookie} if cookie else {"Authorization": f"Bearer {bearer}"}
+    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={**who, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=10) as reply:  # noqa: S310 - a loopback address chosen here
             return reply.status, reply.read()
@@ -102,11 +104,21 @@ def post(url: str, bearer: str, body: dict) -> tuple[int, bytes]:
 PTZ_PASSWORD = "bench-camera-pass"
 
 
-def ptz_checks(checks: "Check", base: str, operator: str, port: int, fake: FakeCameras) -> None:
+def admin_cookie(base: str, password: str) -> str:
+    """The session cookie of the administrator of the bench server (empty when the server does not give one)."""
+    request = urllib.request.Request(f"{base}/api/v1/studio/session", data=json.dumps({"username": "admin", "password": password}).encode("utf-8"), method="POST", headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as reply:  # noqa: S310 - a loopback address chosen here
+            return (reply.headers.get_all("Set-Cookie") or [""])[0].split(";")[0]
+    except urllib.error.HTTPError:
+        return ""
+
+
+def ptz_checks(checks: "Check", base: str, operator: str, port: int, fake: FakeCameras, admin: str = "") -> None:
     """The pan-tilt head of a fake camera: the server finds it with the login it stores, moves it, stops it by itself and says why when it cannot."""
     login = {"username": "admin", "password": PTZ_PASSWORD, "onvifPort": port}
     for name, extra in (("bench-mover", login), ("bench-locked", {**login, "password": "wrong"}), ("bench-fixed", {})):
-        post(f"{base}/api/v1/cameras/configure", operator, {"id": name, "name": name, "host": "127.0.0.1", "snapshotUrl": f"http://127.0.0.1:{port}/walker.png", "onvifPort": port, **extra})
+        post(f"{base}/api/v1/cameras/configure", operator, {"id": name, "name": name, "host": "127.0.0.1", "snapshotUrl": f"http://127.0.0.1:{port}/walker.png", "onvifPort": port, **extra}, admin)
     status, _ = post(f"{base}/api/v1/cameras/bench-mover/ptz", operator, {"command": "left"})
     checks.add("ptz: a move reaches the head of a camera with a login", status == 200 and ("mover", "left") in fake.moves, f"status {status} moves {fake.moves}")
     stopped = False
@@ -123,19 +135,20 @@ def ptz_checks(checks: "Check", base: str, operator: str, port: int, fake: FakeC
     checks.add("ptz: a camera with no credentials cannot be moved", status in (409, 502) and ("mover", "up") not in fake.moves, f"status {status}")
 
 
-def camera_checks(checks: "Check", base: str, operator: str) -> None:
+def camera_checks(checks: "Check", base: str, operator: str, admin_password: str = "") -> None:
     """Fake IP cameras on the loopback, configured in the server by its own route: the snapshot the server fetches is a real picture, and a camera that fails is a clean refusal."""
     config = parse_camera_config({"schema": "armor-fake-cameras/1", "cameras": [
         {"id": "walker", "path": "/walker.png", "scene": "walker"},
         {"id": "broken", "path": "/broken.png", "scene": "still", "fault": "status"},
         {"id": "mover", "path": "/mover.png", "scene": "still", "auth": "basic", "ptz": True},
     ]})
+    admin = admin_cookie(base, admin_password) if admin_password else ""
     fake = FakeCameras(config, password=PTZ_PASSWORD)
     camera_server, _ = serve_fake_cameras(fake, "127.0.0.1", 0)
     try:
         port = camera_server.server_address[1]
         for name, path in (("bench-walker", "walker.png"), ("bench-broken", "broken.png")):
-            status, _ = post(f"{base}/api/v1/cameras/configure", operator, {"id": name, "name": name, "host": "127.0.0.1", "snapshotUrl": f"http://127.0.0.1:{port}/{path}"})
+            status, _ = post(f"{base}/api/v1/cameras/configure", operator, {"id": name, "name": name, "host": "127.0.0.1", "snapshotUrl": f"http://127.0.0.1:{port}/{path}"}, admin)
             checks.add(f"cameras: {name} is configured", status == 200, f"status {status}")
         status, said = post(f"{base}/api/v1/cameras/bench-walker/preview-ticket", operator, {})
         ticket = json.loads(said).get("path", "") if status == 201 else ""
@@ -146,7 +159,7 @@ def camera_checks(checks: "Check", base: str, operator: str) -> None:
         broken = json.loads(said).get("path", "") if status == 201 else ""
         broken_status, _ = get(f"{base}{broken}") if broken else (0, b"")
         checks.add("cameras: a camera that answers an error is a clean refusal (502)", broken_status == 502, f"status {broken_status}")
-        ptz_checks(checks, base, operator, port, fake)
+        ptz_checks(checks, base, operator, port, fake, admin)
     finally:
         stop_fake_cameras(camera_server)
 
@@ -266,7 +279,7 @@ def run(server_dir: Path, mosquitto: str | None, shim_driver: str | None = None,
         code, said = simulate(["--replay", str(RECORDING_HTTP), "--server-url", base])
         checks.add("replay: the alarm report the server refused over HTTP is refused again", code == 1 and "armor-simulator:" in said, f"status {code}: {said[-300:]}")
         # cameras
-        camera_checks(checks, base, operator)
+        camera_checks(checks, base, operator, env["ARMOR_STUDIO_PASSWORD"])
         # mqtt
         if broker_port:
             os.environ.pop("ARMOR_INGEST_TOKEN", None)       # the broker road takes no ingest token, and the simulator refuses one without a server address

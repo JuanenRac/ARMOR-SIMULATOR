@@ -217,5 +217,17 @@ class CameraChecks(WithStub):
         self.assertFalse(by_name["ptz: a move reaches the head of a camera with a login"], "the stand-in server moved nothing")
 
 
+    def test_a_camera_is_made_with_the_session_of_the_administrator_when_the_bench_has_its_password(self):
+        Stub.routes[("POST", "/api/v1/cameras/configure")] = (200, {})
+        for password, expected in (("", "Bearer operator-token"), ("pw", None)):
+            Stub.seen.clear()
+            with redirect_stdout(io.StringIO()), mock.patch.object(bench_ci, "wait_until", side_effect=bench_ci.BenchError("no stop")), mock.patch.object(bench_ci, "admin_cookie", return_value="sid=abc") as login:
+                bench_ci.camera_checks(bench_ci.Check(), self.base, "operator-token", password)
+            made = [auth for method, path, auth, _ in Stub.seen if path == "/api/v1/cameras/configure"]
+            self.assertTrue(made)
+            self.assertEqual(set(made), {expected}, password)
+            self.assertEqual(login.called, bool(password))
+
+
 if __name__ == "__main__":
     unittest.main()
