@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A sweep of the bus faults over many seeds, by phase, that keeps the seeds that failed:** `python -m armor_simulator.fault_sweep --bus <bus> --driver <program> --seeds N` plays every fault of a bus for N seeds, groups the cases by the phase of the node's code they spoil (framing, checksum, range, timing, content) and writes a table (`--md`) and a CSV (`--csv`), never over an existing file. With `--retain FILE` the seeds that failed are kept and played first on the next run, and one is dropped only after it passes. Exit status 0, 1 (a case differs) or 2 (the sweep could not be made). Tests with stand-in drivers for every bus, the retained file (round trip, a file that is not understood is kept) and the command line.
 ## [0.4.1] - Battery-side current in the simulated inverter, emulated CAN battery frames
 
 - **The bench makes its fake cameras as the administrator:** making a camera is the administrator's in the server now, so the bench signs in with the password it gave the server and uses that session for the cameras, keeping the operator token for the rest.
