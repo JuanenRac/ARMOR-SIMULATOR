@@ -91,7 +91,8 @@ def sweep(bus: str, seeds: list[int], answer: Answerer, retained: dict[str, dict
     for seed in sorted({s for fault in chosen for s in held.get(fault, [])}):
         order.append((seed, True))
     order.extend((seed, False) for seed in seeds if seed not in {s for s, _ in order})
-    rows, failed_now = [], {fault: [] for fault in chosen}
+    rows: list[dict] = []
+    failed_now: dict[str, list[int]] = {fault: [] for fault in chosen}
     released: dict[str, list[int]] = {fault: [] for fault in chosen}
     for seed, was_retained in order:
         cases = [case for case in buses.cases_for(bus, seed, chosen)]
