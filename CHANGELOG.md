@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Tests for the link of the simulated panel to a broker when the broker, the library or the messages misbehave:** no MQTT library, an address that is not a broker, a broker that cannot be reached or refuses the login, bytes that are not text, commands that need no answer and the wait for the report of the panels.
 - **A sweep of the bus faults over many seeds, by phase, that keeps the seeds that failed:** `python -m armor_simulator.fault_sweep --bus <bus> --driver <program> --seeds N` plays every fault of a bus for N seeds, groups the cases by the phase of the node's code they spoil (framing, checksum, range, timing, content) and writes a table (`--md`) and a CSV (`--csv`), never over an existing file. With `--retain FILE` the seeds that failed are kept and played first on the next run, and one is dropped only after it passes. Exit status 0, 1 (a case differs) or 2 (the sweep could not be made). Tests with stand-in drivers for every bus, the retained file (round trip, a file that is not understood is kept) and the command line.
 ## [0.4.1] - Battery-side current in the simulated inverter, emulated CAN battery frames
 
