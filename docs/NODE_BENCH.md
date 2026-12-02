@@ -21,6 +21,8 @@ Every case carries the answer it must get, worked out in `buses.py` from the rul
 separate statements of the same rules. `--fault` plays only some of the faults, `--seed` changes the data, `--record FILE` writes the cases as JSON lines and `--replay FILE`
 plays them again later (an existing file is never overwritten). `--report FILE` also writes which fault of the bus passed, failed or was not run (JSON, never over an existing file) and `--merge FILE...` joins several reports into one matrix of bus by fault. The exit status is 0 when every case passes, 1 when one differs and 2 when the run could not be made.
 
+**Many seeds, by phase.** `python -m armor_simulator.fault_sweep --bus <bus> --driver <program> --seeds 20 --retain retained.json --md sweep.md --csv sweep.csv` plays every fault of the bus for seeds 1 to 20 (up to 200) and groups the cases by the phase of the code the fault spoils: framing, checksum, range, timing or content. The seeds that failed are kept in the `--retain` file and played first on the next run, so a failure that showed once is tried again before anything new; a seed leaves the file only after it passes (at most 20 per fault, and a file that is not understood is an error, never replaced). The table and the CSV are never written over an existing file. Status 0 when everything passed, 1 when a case differs, 2 when the sweep could not be made.
+
 To try one by hand from the repository of a node (the simulator next to it):
 
     g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o sim_bench tests/sim_bench.cpp
