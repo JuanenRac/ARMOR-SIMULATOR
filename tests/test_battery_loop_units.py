@@ -1,10 +1,15 @@
 """The parts of the battery-writing loop that need neither the real server nor a broker: the fake console, the node that answers arm, execute and cancel, the administrator that
 signs in and proves themselves again against a server on the loopback, and the wait for a condition."""
 import json
+import sys
 import threading
+import types
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any
+from unittest import mock
 
+from armor_simulator import battery_loop
 from armor_simulator.battery_loop import BATTERY, SERIAL, Admin, FakeConsole, SimBatteryNode, wait_for
 
 
@@ -150,6 +155,124 @@ class AdminTests(unittest.TestCase):
 
     def test_an_empty_answer_is_an_empty_body(self):
         self.assertEqual(self.admin.call("GET", "/nothing"), (200, {}))
+
+
+class StandInServer:
+    """The server and the broker of the loop in memory: the routes `run_checks` calls, and the topics it publishes on. `asks_proof` off is a server that takes an order without a fresh proof."""
+
+    def __init__(self, asks_proof: bool = True) -> None:
+        self.asks_proof, self.elevated = asks_proof, False
+        self.devices: list[dict] = []
+        self.operations: dict[str, dict] = {}
+        self.client: Any = None
+
+    def published(self, topic: str, body: dict) -> None:
+        if topic.endswith("/state"):
+            self.devices.append(body)
+            return
+        record = self.operations[body["command_id"]]
+        if body["stage"] in ("armed", "rejected"):
+            record.update(stage=body["stage"], refusal=body["refusal"], token=body.get("token"), canonical=body.get("canonical"))
+        elif body["stage"] == "final":
+            record.update(stage="done", outcome=body["outcome"], diff=body["before"] != body["after"], restore={"op": "output_set", "params": {"output": record["params"]["output"], "state": "on"}})
+
+    def send(self, record: dict, action: str, **fields: Any) -> None:
+        command = {"command_id": record["id"], "port": record["port"], "action": action, "op": record["op"], "params": record["params"], "serial": record["serial"], **fields}
+        self.client.on_message(self.client, None, types.SimpleNamespace(payload=json.dumps(command).encode("utf-8")))
+
+    def arm(self, order: dict) -> tuple[int, dict]:
+        number = f"{len(self.operations) + 1:016x}"
+        record = {"id": number, "port": order["port"], "op": order["op"], "params": order["params"], "serial": order["serial"], "stage": "sent"}
+        self.operations[number] = record
+        self.send(record, "arm")
+        return 202, {"id": number}
+
+    def operator_get(self, path: str) -> tuple[int, bytes]:
+        body = {"enabled": True} if path.endswith("/catalog") else {"devices": self.devices}
+        return 200, json.dumps(body).encode("utf-8")
+
+    def call(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+        parts = path.removeprefix("/api/v1/solar/battery-ops").strip("/").split("/")
+        if method == "POST" and parts == [""]:
+            if self.asks_proof and not self.elevated:
+                return 403, {"code": "elevation_required"}
+            return self.arm(body or {})
+        record = self.operations[parts[0]]
+        if method == "GET":
+            return 200, dict(record)
+        if parts[1] == "execute":
+            if (body or {}).get("serial") != record["serial"]:
+                return 400, {"code": "serial_mismatch"}
+            self.send(record, "execute", token=record["token"])
+            return 202, {}
+        if parts[1] == "restore":
+            return self.arm({**record, **record["restore"], "serial": (body or {})["serial"]})
+        record["stage"] = "withdrawn"
+        return 200, dict(record)
+
+    def sign_in(self) -> int:
+        return 201
+
+    def elevate(self) -> int:
+        self.elevated = True
+        return 200
+
+
+class StandInClient:
+    """What `run_checks` uses of a paho client, joined to the stand-in server."""
+
+    def __init__(self, server: StandInServer) -> None:
+        self.server, self.stopped = server, False
+        self.subscribed: list[str] = []
+        self.address: tuple[str, int] | None = None
+        self.on_connect: Any = None
+        self.on_message: Any = None
+        server.client = self
+
+    def connect(self, host: str, port: int, keepalive: int = 60) -> None:
+        self.address = (host, port)
+
+    def loop_start(self) -> None:
+        self.on_connect(self, None, None, 0)
+
+    def subscribe(self, topic: str, qos: int = 0) -> None:
+        self.subscribed.append(topic)
+
+    def publish(self, topic: str, payload: str, qos: int = 0) -> None:
+        self.server.published(topic, json.loads(payload))
+
+    def loop_stop(self) -> None:
+        self.stopped = True
+
+    def disconnect(self) -> None:
+        self.address = None
+
+
+class RunChecksTests(unittest.TestCase):
+    def run_against(self, server: StandInServer) -> tuple[dict, StandInClient]:
+        client = StandInClient(server)
+        library = types.ModuleType("paho.mqtt.client")
+        library.CallbackAPIVersion = types.SimpleNamespace(VERSION2=2)  # type: ignore[attr-defined]
+        library.Client = lambda *args, **kwargs: client  # type: ignore[attr-defined]
+        mqtt = types.ModuleType("paho.mqtt")
+        mqtt.client = library  # type: ignore[attr-defined]
+        paho = types.ModuleType("paho")
+        paho.mqtt = mqtt  # type: ignore[attr-defined]
+        results: dict = {}
+        with mock.patch.dict(sys.modules, {"paho": paho, "paho.mqtt": mqtt, "paho.mqtt.client": library}), mock.patch.object(battery_loop, "Admin", lambda *args: server):
+            battery_loop.run_checks(lambda name, ok, detail="": results.update({name: bool(ok)}), "http://127.0.0.1:0", server.operator_get, 1883, "admin", "bench-only", "n1")
+        return results, client
+
+    def test_against_a_server_that_keeps_the_two_steps_every_check_of_the_loop_passes(self):
+        results, client = self.run_against(StandInServer())
+        self.assertEqual([name for name, ok in results.items() if not ok], [])
+        self.assertEqual(len(results), 14)
+        self.assertEqual(client.subscribed, ["armor/solar/n1/maintenance/command"])
+        self.assertTrue(client.stopped)
+
+    def test_a_server_that_takes_an_order_without_a_fresh_proof_fails_that_check(self):
+        results, _client = self.run_against(StandInServer(asks_proof=False))
+        self.assertFalse(results["battery loop: an order without a fresh proof is refused"])
 
 
 class WaitForTests(unittest.TestCase):
