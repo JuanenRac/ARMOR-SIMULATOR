@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
 - **Tests for the checks of the battery-writing loop themselves:** with a stand-in server and broker, every check passes when the two steps are kept, and a server that takes an order without a fresh proof fails its check. No behaviour changes.
 - **Tests for the link of the simulated panel to a broker when the broker, the library or the messages misbehave:** no MQTT library, an address that is not a broker, a broker that cannot be reached or refuses the login, bytes that are not text, commands that need no answer and the wait for the report of the panels.
