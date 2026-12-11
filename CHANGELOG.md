@@ -4,11 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.4.2] - Simulated equipment and checks kept in step with the contract
+
 - The CI fetches the sibling repositories from the server and the owner it runs on, so it also works on a copy of the ecosystem hosted somewhere else.
 - **The floor of the test coverage follows what the tests reach now**, with figures measured by a run of the coverage workflow. No behaviour changes.
 - **Tests for the checks of the battery-writing loop themselves:** with a stand-in server and broker, every check passes when the two steps are kept, and a server that takes an order without a fresh proof fails its check. No behaviour changes.
 - **Tests for the link of the simulated panel to a broker when the broker, the library or the messages misbehave:** no MQTT library, an address that is not a broker, a broker that cannot be reached or refuses the login, bytes that are not text, commands that need no answer and the wait for the report of the panels.
 - **A sweep of the bus faults over many seeds, by phase, that keeps the seeds that failed:** `python -m armor_simulator.fault_sweep --bus <bus> --driver <program> --seeds N` plays every fault of a bus for N seeds, groups the cases by the phase of the node's code they spoil (framing, checksum, range, timing, content) and writes a table (`--md`) and a CSV (`--csv`), never over an existing file. With `--retain FILE` the seeds that failed are kept and played first on the next run, and one is dropped only after it passes. Exit status 0, 1 (a case differs) or 2 (the sweep could not be made). Tests with stand-in drivers for every bus, the retained file (round trip, a file that is not understood is kept) and the command line.
+
 ## [0.4.1] - Battery-side current in the simulated inverter, emulated CAN battery frames
 
 - **The bench makes its fake cameras as the administrator:** making a camera is the administrator's in the server now, so the bench signs in with the password it gave the server and uses that session for the cameras, keeping the operator token for the rest.
