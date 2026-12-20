@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The other nodes of the simulator: several radars, the information of a node, an alarm panel and a network watcher, the walks of the alarm scenarios and the broker.
 
 The shape of every message is also compared with the vectors of ARMOR-COMMON (the same ones the firmware serialisers are held to), and with the contract when that checkout is next to this one.

@@ -1,6 +1,6 @@
 """The virtual bench without Docker: a real ARMOR-SERVER, built, on this machine, fed by the simulator over HTTP and (when a broker is at hand) over MQTT.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python -m armor_simulator.bench_ci --server-dir ../ARMOR-SERVER                    # the server must have been built (npm ci && npm run build)
     python -m armor_simulator.bench_ci --server-dir ../ARMOR-SERVER --mosquitto auto   # also the road through a broker, when mosquitto is installed

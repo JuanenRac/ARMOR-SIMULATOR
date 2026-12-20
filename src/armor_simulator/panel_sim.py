@@ -1,6 +1,6 @@
 """A simulated ARMOR-NODE-ALARM panel, and the check that a REAL ARMOR-SERVER asks it for the right arming profile when a mode is chosen.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 With the server setting `alarm.mode_panel_sync` on, choosing away, home or night on the server also sends every alarm panel an arm command that carries the profile of the mode
 (away -> `away`, home -> `stay`, night -> `night`) and reports what the panels answered in `panel_sync`. A real panel is not needed to test that: this module is a panel that speaks the

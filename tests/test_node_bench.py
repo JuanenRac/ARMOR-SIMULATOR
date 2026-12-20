@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The buses of the field nodes and the bench that plays them to a driver: the cases are repeatable, every fault changes what must be answered, and a driver that answers
 something else is caught. (The drivers built from the real firmware run in the CI job 'Firmware in the loop'.)"""
 import io

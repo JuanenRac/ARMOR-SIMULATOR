@@ -1,7 +1,7 @@
 """Corners of the faults, the node shim and the link of the panel to the broker that the other tests do not reach: the faults that make invalid messages (each on the same fixed input),
 the exits of the shim command (a driver that fails, the wrong number of readings, a problem found by the check of the node, a good run) and every way the link of the panel to
 the broker can be refused, with stand-ins for the broker library. Nothing here opens a socket or runs a program.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import contextlib
 import io
 import sys

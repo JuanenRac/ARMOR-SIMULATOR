@@ -1,6 +1,6 @@
 """The other nodes of the system, simulated: the information a field node sends about itself, an alarm panel and a network watcher.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 With them a console (Studio, the app) can be tried whole without hardware: the radar node of `scenarios.py`, plus a panel that arms, counts down, sounds and is disarmed again
 and a watcher of the local network whose devices come and go. Everything is a function of the sample number and the node id, so two runs are identical. The panel here walks a

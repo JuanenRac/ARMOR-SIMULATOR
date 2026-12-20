@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The link of the simulated panel to a broker when the broker, the library or the messages misbehave, and the wait for the report of the panels. A stand-in for the MQTT library is put in
 its place: nothing here opens a socket."""
 from __future__ import annotations

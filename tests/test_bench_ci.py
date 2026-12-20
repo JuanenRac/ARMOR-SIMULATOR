@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The bench without Docker: the recording it plays is a recording a server could have made, and it refuses to run without a built server. (The run against the real, built server
 is the job 'Simulation bench' of the CI.)"""
 import io

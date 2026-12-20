@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """Vision scenarios: the file is read strictly, the rules play on the host as the vision service plays them, and the command line prints and checks the events."""
 import contextlib
 import copy

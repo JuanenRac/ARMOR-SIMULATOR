@@ -1,6 +1,6 @@
 """The battery-writing loop: the real server, a broker and a simulated gateway node with a fake Pylontech console.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The server orders a write to a Pylontech battery in two steps (arm, then execute with the serial number typed again) over the broker, and the node answers each step. Here the node
 is `SimBatteryNode`: it listens on `armor/solar/<node>/maintenance/command`, keeps the state of a FAKE console (outputs, clock, serial number; nothing is written to any battery)

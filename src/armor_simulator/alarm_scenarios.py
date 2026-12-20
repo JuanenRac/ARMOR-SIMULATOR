@@ -1,6 +1,6 @@
 """Alarm scenarios described in files: what happens in a house and what the system is expected to answer.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A scenario is a JSON file (schema `armor-alarm-scenario/1`, documented in docs/ALARM_SCENARIOS.md) with a timeline of events (people crossing zones, a pet, wind,
 a sensor that lies, a node that falls silent, a mains outage, the mode of the system) and, optionally, what the system is expected to raise in answer: which alarms,

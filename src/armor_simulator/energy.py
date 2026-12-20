@@ -1,6 +1,6 @@
 """Realistic, deterministic solar and electrical data: a day of sun with clouds, a house that eats by the hour, a tariff, a Pylontech-style battery and a noisy meter.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 Unlike solar.py and electrical.py (a fast day of 240 samples, for exercising a consumer), this model runs in real time: a sample is `step_s` seconds (900 by default) and a
 day is 86 400 s, so a run of days looks like the data of a real installation. Everything that can be tuned (the sun, the clouds, the house, the tariff, the battery and the

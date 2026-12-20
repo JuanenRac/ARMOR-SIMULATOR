@@ -1,6 +1,6 @@
 """Faults of the delivery to a server, not of the messages.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ``faults.py`` spoils what is said; these spoil how it reaches the server: a
 slow link, a message that never arrives, the same message sent twice. They are

@@ -3,7 +3,7 @@
 Nothing here opens a CAN interface or sends anything: it turns a state into the bytes of the frames and prints them. See docs/CAN_BATTERY_EMULATION.md for the design and for what a real
 gateway would still need. The layouts follow the public GPL-3 project ArminJo/JK-BMSToPylontechCAN; no inverter has been driven with them.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 
 from __future__ import annotations

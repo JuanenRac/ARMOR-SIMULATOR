@@ -1,6 +1,6 @@
 """The corners of the command line that need a real server, broker or clock to reach, with stand-ins for them: an interrupted run, the driver of a server, the check of the sync of a panel, an
 error of the broker and a message that only travels over the broker.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import contextlib
 import io
 import os

@@ -1,6 +1,6 @@
 """Feed the real firmware code of a node with the buses of `buses.py` and compare what it answers with what it must answer.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python -m armor_simulator.node_bench --bus ld2450 --driver ./sim_bench            # every fault of the bus, seed 1
     python -m armor_simulator.node_bench --bus pzem --driver ./sim_bench --fault corrupt --fault silent

@@ -1,6 +1,6 @@
 """Deterministic scenarios: what the simulated radars and light sensor report.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The geometry is illustrative, not a model of the real hardware: a node covers 270 degrees
 with three sensors whose boresights are -75, 0 and +75 degrees, each seeing 60 degrees to

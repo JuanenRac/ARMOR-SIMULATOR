@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The frames and the caution of the emulated battery. Nothing is sent: only bytes are compared."""
 
 import contextlib

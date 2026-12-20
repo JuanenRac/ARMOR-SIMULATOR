@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The signature of the critical commands: the shared vectors of ARMOR-COMMON (as written there), the refusals, the nonce memory and a simulated panel that drops what does not verify."""
 
 from __future__ import annotations

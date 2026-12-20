@@ -1,6 +1,6 @@
 """The run of the bench seen without a server, a broker or a node: every process, HTTP read and simulator call is a stand-in, so what is checked is the order of the steps, the
 environment given to the server, the checks that are added for each road and the clean-up at the end. The run against a real server is the job 'Simulation bench' of the CI.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import json
 import os
 import subprocess

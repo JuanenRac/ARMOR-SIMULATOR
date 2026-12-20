@@ -1,6 +1,6 @@
 """Plays an alarm scenario against a REAL ARMOR-SERVER and checks what the server raised, including the arming modes (away, home, night).
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The scenario files describe the mode of the system as events and a calendar. Until now those were labels: the simulator could not tell whether a server defended what the mode
 says. Here the mode events become calls to `POST /api/v1/mode` of the server, the telemetry goes to the ingest routes at the pace of the scenario (one second of scenario per

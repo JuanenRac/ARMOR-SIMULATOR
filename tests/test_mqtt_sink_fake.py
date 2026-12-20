@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The publisher of the simulator on a broker, tried with a stand-in for the client of the broker: every way to open, publish and close that does not need a real broker, and the checks of
 the address of the broker."""
 import json
