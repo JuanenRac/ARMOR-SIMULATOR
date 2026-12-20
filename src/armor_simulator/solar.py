@@ -1,6 +1,6 @@
 """Deterministic solar readings: an inverter and a two-module battery stack, over a fast day.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The numbers are plausible, not measured: a Voltronic-style inverter fed by panels that follow a sine over half of a fast day (240 samples), a house load
 that wobbles, a battery whose charge follows the balance, cells that differ by a few millivolts and one that drifts, and a short mains outage late in the

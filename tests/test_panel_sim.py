@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The simulated alarm panel and the check of the panel sync of a server.
 
 The server here is a small model on the loopback of the process (no network): it keeps the mode, asks the panel through the same messages of the contract and reports `panel_sync`.

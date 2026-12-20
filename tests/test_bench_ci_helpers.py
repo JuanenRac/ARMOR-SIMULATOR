@@ -1,6 +1,6 @@
 """The helpers of the bench without Docker, tested against stand-ins on the loopback address: the two HTTP readers, the waiting loop, the list of checks, the report the command
 writes and the camera checks seen from a server that answers what a good one would not. The run against a real server is the job 'Simulation bench' of the CI.
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later."""
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later."""
 import http.server
 import io
 import json

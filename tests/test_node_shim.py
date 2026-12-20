@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The MQTT shim: the chunks it plays, the checks on what the driver prints and the publishing, with a stand-in driver and a stand-in broker client (the real driver is built in the CI)."""
 import json
 import sys

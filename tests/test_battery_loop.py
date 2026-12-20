@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The simulated battery node: its switch is off by default, one arm is one execute, and a serial that is not the battery's is refused. Nothing here needs a broker or a server."""
 import sys
 import unittest

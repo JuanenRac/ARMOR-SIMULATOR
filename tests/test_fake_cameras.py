@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The fake IP cameras: the pictures, the logins, the faults, the refusals and the command line."""
 import base64
 import hashlib

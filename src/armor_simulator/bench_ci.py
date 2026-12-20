@@ -1,6 +1,6 @@
 """The virtual bench without Docker: a real ARMOR-SERVER, built, on this machine, fed by the simulator over HTTP and (when a broker is at hand) over MQTT.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python -m armor_simulator.bench_ci --server-dir ../ARMOR-SERVER                    # the server must have been built (npm ci && npm run build)
     python -m armor_simulator.bench_ci --server-dir ../ARMOR-SERVER --mosquitto auto   # also the road through a broker, when mosquitto is installed
@@ -217,6 +217,9 @@ def run(server_dir: Path, mosquitto: str | None, shim_driver: str | None = None,
     env.update(secrets_, ARMOR_DATA_DIR=str(work / "data"), ARMOR_HOST="127.0.0.1", ARMOR_PORT=str(port), ARMOR_TZ="UTC", ARMOR_STUDIO_USERNAME="admin", ARMOR_STUDIO_PASSWORD=secrets.token_hex(12))
     if battery_loop:
         env["ARMOR_BATTERY_WRITE"] = "1"      # the switch of the server; the simulated node keeps its own switch off until the loop turns it on
+    # The fake cameras of the bench listen on the loopback, which the server refuses for a camera unless its administrator allows any address: allowed only in this throwaway data folder.
+    (work / "data").mkdir()
+    (work / "data" / "security-settings.json").write_text(json.dumps({"settings": {"cameras.allow_public_hosts": True}}), encoding="utf-8")
     children: list[subprocess.Popen] = []
     broker_port = None
     try:

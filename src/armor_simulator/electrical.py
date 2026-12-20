@@ -1,6 +1,6 @@
 """Deterministic readings of an electrical node: the grid input, a water heater and the DC bus of a battery bank, over a fast day.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The numbers are plausible, not measured: a house load that wobbles, a water heater that switches on and off, a DC bus that follows the same fast day as the solar
 readings, a short mains outage late in the day (the grid channel reads no voltage and no power), a spell of high voltage before it and one meter alarm, so that the

@@ -1,6 +1,6 @@
 """Repeatable faults, so consumers and clients can be tested against a misbehaving field.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A fault turns the stream of ``(topic, payload)`` messages into a different
 stream. Every fault is deterministic: the same inputs give the same output.

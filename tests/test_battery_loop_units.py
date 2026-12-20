@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The parts of the battery-writing loop that need neither the real server nor a broker: the fake console, the node that answers arm, execute and cancel, the administrator that
 signs in and proves themselves again against a server on the loopback, and the wait for a condition."""
 import json

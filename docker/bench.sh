@@ -1,6 +1,6 @@
 #!/bin/sh
 # ARMOR-SIMULATOR - the virtual bench: several simulated nodes delivering to a server in real time, round after round, until it is stopped.
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #
 # Everything it does is set by environment variables (the compose file of ARMOR-DEVOPS passes them from .env). The ingest token comes from ARMOR_INGEST_TOKEN or from
 # the file named by ARMOR_SIM_TOKEN_FILE; it is never put on a command line. ARMOR_SIM_DRY_RUN=1 prints the commands it would run and runs none.

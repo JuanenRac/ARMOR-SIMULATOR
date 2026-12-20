@@ -1,6 +1,6 @@
 """Command line: emit JSON-lines (MQTT-ready envelopes) and optionally deliver them to a server.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 """
 
 from __future__ import annotations

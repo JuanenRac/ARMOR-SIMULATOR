@@ -1,6 +1,6 @@
 """The serial line of the energy meters, over TCP: Modbus-RTU frames answered like a PZEM-004T v3 (AC) and a PZEM-017 (DC) answer them.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The other generators of this package emit what a NODE publishes. This one plays the METERS: it listens on a TCP port, reads the Modbus-RTU requests an electrical node
 sends on its serial line (bridge the line to the port with a serial-over-TCP adapter, or point a host test at it) and answers with the registers of the meter at that

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the panel sync against a real ARMOR-SERVER and a real Mosquitto, on this machine.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 What it starts, all on 127.0.0.1, in a folder of its own that is deleted at the end:
   * Mosquitto (`mosquitto -c ...`), listening on a free loopback port, with no persistence;

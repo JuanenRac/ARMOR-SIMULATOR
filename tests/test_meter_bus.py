@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The meter bus: the CRC, the frames of a PZEM-004T and a PZEM-017, what is refused, the faults, the file of settings, the TCP line and the command line.
 
 The decoder below is a second, independent reading of the makers' register map (the one ARMOR-NODE-ELECTRICAL decodes), so the bus and the node cannot agree by accident.

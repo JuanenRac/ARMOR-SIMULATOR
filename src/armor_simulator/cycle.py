@@ -1,6 +1,6 @@
 """The day of the simulated installation, shared by every simulated source.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The solar and the electrical readings must agree on when the mains fail, or the server would see an inconsistent state for several cycles: so the day, the phase of a sample and the window of
 the outage are defined here, once, and both import them. Nothing is synchronised by timing: everything is a pure function of the sample number.

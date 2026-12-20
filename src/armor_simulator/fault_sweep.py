@@ -1,6 +1,6 @@
 """A sweep of the bus faults over many seeds, by phase, that keeps the seeds that failed.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
     python -m armor_simulator.fault_sweep --bus pzem --driver ./sim_bench --seeds 20 --retain retained.json --md sweep.md --csv sweep.csv
 

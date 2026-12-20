@@ -1,6 +1,6 @@
 """Fake IP cameras over HTTP: a snapshot address that answers like a cheap camera does, so the code that fetches pictures can be tried without a camera.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The other generators of this package emit what a NODE publishes. This one plays the CAMERAS: it listens on a TCP port and answers `GET <path>` with a still picture
 (a grey PNG, which is what the server and the movement service accept besides JPEG) that changes with the clock the way a scene does: nothing moves (`still`), a person

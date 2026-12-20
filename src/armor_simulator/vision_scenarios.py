@@ -1,6 +1,6 @@
 """Vision scenarios described in files: people and objects crossing the detection zones of a camera in each arming mode, and the vision events the rules would raise.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A scenario is a JSON file (schema `armor-vision-scenario/1`, documented in docs/VISION_SCENARIOS.md) with the cameras and their detection zones and mode profiles (the same
 shape the server keeps and hands to the observation service under `cameras[].detection`), and a timeline of the arming mode and of objects walking across the picture. `build_events`

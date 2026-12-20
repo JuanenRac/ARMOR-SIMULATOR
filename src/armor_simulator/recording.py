@@ -1,6 +1,6 @@
 """Record the messages a run emits and play them again later.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A recording is a JSON-lines file, one ``{"topic": ..., "payload": {...}}`` per
 line: exactly what the simulator prints. It holds only simulated messages, so

@@ -1,6 +1,6 @@
 """The buses of the field nodes, as bytes and text, with faults injected: what the real firmware code of each node is fed with in `tools/node_bench.py`.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 The other generators of this package emit what a node publishes. This one plays what a node RECEIVES from the equipment around it, so that the code that reads it (the
 framing, the checks, the decoding) can be run, without any hardware, against well-formed input and against input that has been spoiled on purpose:

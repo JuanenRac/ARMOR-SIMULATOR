@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The options of the command line that decide what leaves the simulator: where the token comes from, the dates, the combinations that are refused and what is said about a server that accepts what it should refuse."""
 import contextlib
 import hashlib

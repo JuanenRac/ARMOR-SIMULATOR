@@ -1,6 +1,6 @@
 """Publishing the simulated messages on an MQTT broker, the way the real nodes do.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ARMOR-SERVER takes the messages of the nodes by two roads (HTTP and MQTT) with different code behind each, and only this one exercises the second: the topic is the one of
 the real node and the payload the same JSON. It is opt-in and explicit: a broker is chosen with `--mqtt-url`, and one that is not on this machine or a private network is refused

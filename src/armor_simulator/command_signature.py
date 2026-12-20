@@ -1,6 +1,6 @@
 """The signature of the critical commands of ARMOR-SERVER (security option `commands.require_sig`), as the nodes check it and as the server makes it.
 
-Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 A signed command is the JSON of the command with `nonce` as its last field and then, as the very last, `sig`: the payload ends with ``,"sig":"<64 hex digits>"}``. The signature is the
 HMAC-SHA256, in hex, of ``armor-command-v2|`` followed by the payload without that ending (a closing brace in its place), with the key of the node; the key of a node is the

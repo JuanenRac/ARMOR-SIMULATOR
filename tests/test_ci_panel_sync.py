@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The script that checks the panel sync against a real server and a real broker (tools/ci_panel_sync.py): what it does without them, and its small parts."""
 import importlib.util
 import os

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
 """The scenarios with modes played against a server: the orders the simulator sends, what it reads back and what it refuses to do.
 
 The server here is a small stand-in on the loopback that answers the routes the driver uses; the real ARMOR-SERVER is what the same driver is pointed at in a manual run.

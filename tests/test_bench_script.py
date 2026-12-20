@@ -1,4 +1,6 @@
-﻿"""The virtual bench (docker/bench.sh): the commands it builds are accepted by the real command line, what it refuses, and a round delivered to a local server."""
+﻿# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+"""The virtual bench (docker/bench.sh): the commands it builds are accepted by the real command line, what it refuses, and a round delivered to a local server."""
 import json
 import os
 import shlex
