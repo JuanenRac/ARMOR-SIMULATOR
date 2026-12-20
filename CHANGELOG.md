@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Dependabot proposes dependency updates once a week, grouped.
+
 ### Fixed
 
 - **The bench against a real server configures its fake cameras again:** they listen on the loopback, so the bench allows it in the server settings of its own temporary data folder.
