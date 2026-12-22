@@ -6,8 +6,13 @@ All notable changes to this project are documented here.
 
 - Dependabot proposes dependency updates once a week, grouped.
 
+### Added
+
+- **Tests for the driver of a real server and the node bench against input that is wrong in every way:** error bodies that are not JSON, empty or not an object, a closed port, an answer that is not JSON, a `Date` header that is missing or not a date, a sign-in that asks for a second factor, damaged or repeated alarms, a refused definition of the modes, a failed delivery, a driver that stops, answers noise or never ends, and reports that are damaged, of another bus or joined in either order. No behaviour changes.
+
 ### Fixed
 
+- **Joining reports of the node bench refuses a report whose bus is not text** (a list or an object there stopped the program with an error instead of the usual refusal naming the file).
 - **The bench against a real server configures its fake cameras again:** they listen on the loopback, so the bench allows it in the server settings of its own temporary data folder.
 
 ### Changed
