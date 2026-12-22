@@ -65,7 +65,7 @@ def merge(paths: list[Path]) -> str:
             bus, faults = data["bus"], data["faults"]
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise buses.BusError(f"{path} is not a report of the bench ({error})") from None
-        if bus not in buses.FAULTS or not isinstance(faults, dict):
+        if not isinstance(bus, str) or bus not in buses.FAULTS or not isinstance(faults, dict):
             raise buses.BusError(f"{path} is not a report of the bench (bus {bus!r})")
         row = rows.setdefault(bus, {})
         for name, state in faults.items():
