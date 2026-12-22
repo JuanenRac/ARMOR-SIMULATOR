@@ -13,6 +13,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A recording refuses a number too large for a float (`1e999`) as it refuses `Infinity`, and a payload nested too deep is refused with the usual message naming the line** (the first was played as infinity and the second stopped the program with an error).
 - **Joining reports of the node bench refuses a report whose bus is not text** (a list or an object there stopped the program with an error instead of the usual refusal naming the file).
 - **The bench against a real server configures its fake cameras again:** they listen on the loopback, so the bench allows it in the server settings of its own temporary data folder.
 

@@ -68,6 +68,16 @@ class RecordingLimits(Folder):
             self.refused('{"topic":"armor/a/b","payload":{"v":%s}}' % value, "is not allowed in a recording")
             self.refused('{"topic":"armor/a/b","payload":{"v":[1,{"w":%s}]}}' % value, "is not allowed in a recording")
 
+    def test_a_number_too_large_for_a_float_is_refused_as_infinity_is(self):
+        for value in ("1e999", "-1e999"):
+            with self.assertRaises(RecordingError):
+                load_recording(self.write('{"topic":"armor/a/b","payload":{"v":%s}}' % value))
+
+    def test_a_payload_nested_too_deep_is_a_refusal_not_a_crash(self):
+        deep = "[" * 100000 + "]" * 100000
+        with self.assertRaises(RecordingError):
+            load_recording(self.write('{"topic":"armor/a/b","payload":{"v":%s}}' % deep))
+
     def test_the_size_limit_is_exact(self):
         path = self.write(GOOD + "\n")
         size = path.stat().st_size

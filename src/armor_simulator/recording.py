@@ -40,6 +40,14 @@ def _no_constants(name: str):
     raise RecordingError(f"{name} is not allowed in a recording")
 
 
+def _finite_float(text: str) -> float:
+    """A number written out of the range of a float (1e999) is read as infinity: it is refused as Infinity is."""
+    value = float(text)
+    if value in (float("inf"), float("-inf")):
+        raise RecordingError(f"{text} is not allowed in a recording (it does not fit a number)")
+    return value
+
+
 def tee(stream: Iterable[Message], out: IO[str]) -> Iterator[Message]:
     """Passes the messages on and writes each one to `out` as it goes by."""
     for topic, payload in stream:
@@ -71,7 +79,9 @@ def load_recording(path: Path, max_bytes: int = MAX_BYTES, accepted_only: bool =
         if not line.strip():
             continue
         try:
-            record = json.loads(line, parse_constant=_no_constants)
+            record = json.loads(line, parse_constant=_no_constants, parse_float=_finite_float)
+        except RecursionError:
+            raise RecordingError(f"line {number}: not JSON (nested too deep)") from None
         except ValueError as error:
             raise RecordingError(f"line {number}: not JSON ({error})") from error
         if not isinstance(record, dict) or not REQUIRED_KEYS <= set(record) <= REQUIRED_KEYS | OPTIONAL_KEYS:
