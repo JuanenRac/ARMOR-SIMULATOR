@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
+
 - Dependabot proposes dependency updates once a week, grouped.
 
 ### Added

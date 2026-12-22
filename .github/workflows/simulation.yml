@@ -35,8 +35,10 @@ jobs:
 
       - name: Fetch the node repositories
         run: |
+          # a clone that fails on the network is tried again, three times in all
+          retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
           for repository in ARMOR-NODE-ALARM ARMOR-NODE-ELECTRICAL ARMOR-NODE-HMI ARMOR-NODE-RADAR ARMOR-NODE-SOLAR; do
-            git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/${repository}.git" "../${repository}"
+            retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/${repository}.git" "../${repository}"
           done
 
       - name: Build the five drivers and play every bus into its own
@@ -63,7 +65,10 @@ jobs:
           persist-credentials: false
 
       - name: Fetch the server the bench runs
-        run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-SERVER.git" ../ARMOR-SERVER
+        run: |
+          # a clone that fails on the network is tried again, three times in all
+          retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-SERVER.git" ../ARMOR-SERVER
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -90,15 +95,17 @@ jobs:
 
       - name: Build the message code of the radar, electrical, solar, alarm and HMI nodes as programs for this machine
         run: |
-          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-RADAR.git" ../ARMOR-NODE-RADAR
-          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-ELECTRICAL.git" ../ARMOR-NODE-ELECTRICAL
+          # a clone that fails on the network is tried again, three times in all
+          retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-RADAR.git" ../ARMOR-NODE-RADAR
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-ELECTRICAL.git" ../ARMOR-NODE-ELECTRICAL
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o /tmp/mqtt_shim ../ARMOR-NODE-RADAR/tests/mqtt_shim.cpp
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o /tmp/mqtt_shim_electrical ../ARMOR-NODE-ELECTRICAL/tests/mqtt_shim.cpp
-          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-SOLAR.git" ../ARMOR-NODE-SOLAR
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-SOLAR.git" ../ARMOR-NODE-SOLAR
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o /tmp/mqtt_shim_solar ../ARMOR-NODE-SOLAR/tests/mqtt_shim.cpp
-          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-ALARM.git" ../ARMOR-NODE-ALARM
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-ALARM.git" ../ARMOR-NODE-ALARM
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o /tmp/mqtt_shim_alarm ../ARMOR-NODE-ALARM/tests/mqtt_shim.cpp
-          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-HMI.git" ../ARMOR-NODE-HMI
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-NODE-HMI.git" ../ARMOR-NODE-HMI
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O1 -o /tmp/mqtt_shim_hmi ../ARMOR-NODE-HMI/tests/mqtt_shim.cpp
 
       - name: Run the bench

@@ -31,7 +31,10 @@ jobs:
           persist-credentials: false
 
       - name: Fetch the server it runs against
-        run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-SERVER.git" ../ARMOR-SERVER
+        run: |
+          # a clone that fails on the network is tried again, three times in all
+          retry() { attempt=1; until "$@"; do if [ "$attempt" -ge 3 ]; then return 1; fi; attempt=$((attempt + 1)); echo "::warning::$1 $2 failed, attempt $attempt of 3 in $((attempt * 10)) s"; sleep $((attempt * 10)); done; }
+          retry git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/ARMOR-SERVER.git" ../ARMOR-SERVER
 
       - name: Set up Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
