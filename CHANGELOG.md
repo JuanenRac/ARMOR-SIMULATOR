@@ -22,8 +22,6 @@ All notable changes to this project are documented here.
 
 - **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
 
-- The READMEs state the current number of tests (498).
-
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
