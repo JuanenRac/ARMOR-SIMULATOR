@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **Tests for the exact limits and wrong values of a recording file and of the delivery to a server:** a reason of exactly the limit and one character more, optional fields of the wrong type, records that are not objects, topics and payloads of the wrong shape, `NaN` and `Infinity`, the size and message limits to the byte, refused messages that do not count, a last line without a line break, `CRLF` and blank lines, a missing file, a folder, bytes that are not text and a mark at the start, a file never written over, the delivery with every answer code and every number of attempts, the token of each node and the addresses that are not a plain origin. No behaviour changes.
 - **Tests for the driver of a real server and the node bench against input that is wrong in every way:** error bodies that are not JSON, empty or not an object, a closed port, an answer that is not JSON, a `Date` header that is missing or not a date, a sign-in that asks for a second factor, damaged or repeated alarms, a refused definition of the modes, a failed delivery, a driver that stops, answers noise or never ends, and reports that are damaged, of another bus or joined in either order. No behaviour changes.
 
 ### Fixed
