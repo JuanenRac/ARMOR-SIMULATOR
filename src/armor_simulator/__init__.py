@@ -5,4 +5,4 @@
 from .scenarios import SCENARIOS, health, telemetry
 
 __all__ = ["SCENARIOS", "health", "telemetry"]
-__version__ = "0.4.2"
+__version__ = "0.4.3"

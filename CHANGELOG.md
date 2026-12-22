@@ -3,6 +3,8 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
+
+## [0.4.3] - Stricter recording input and more error tests
 - Dependabot proposes dependency updates once a week, grouped.
 
 ### Added
