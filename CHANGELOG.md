@@ -3,23 +3,26 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
-
-- **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
-
 - Dependabot proposes dependency updates once a week, grouped.
 
 ### Added
 
 - **Tests for the exact limits and wrong values of a recording file and of the delivery to a server:** a reason of exactly the limit and one character more, optional fields of the wrong type, records that are not objects, topics and payloads of the wrong shape, `NaN` and `Infinity`, the size and message limits to the byte, refused messages that do not count, a last line without a line break, `CRLF` and blank lines, a missing file, a folder, bytes that are not text and a mark at the start, a file never written over, the delivery with every answer code and every number of attempts, the token of each node and the addresses that are not a plain origin. No behaviour changes.
+
 - **Tests for the driver of a real server and the node bench against input that is wrong in every way:** error bodies that are not JSON, empty or not an object, a closed port, an answer that is not JSON, a `Date` header that is missing or not a date, a sign-in that asks for a second factor, damaged or repeated alarms, a refused definition of the modes, a failed delivery, a driver that stops, answers noise or never ends, and reports that are damaged, of another bus or joined in either order. No behaviour changes.
 
 ### Fixed
 
 - **A recording refuses a number too large for a float (`1e999`) as it refuses `Infinity`, and a payload nested too deep is refused with the usual message naming the line** (the first was played as infinity and the second stopped the program with an error).
+
 - **Joining reports of the node bench refuses a report whose bus is not text** (a list or an object there stopped the program with an error instead of the usual refusal naming the file).
 - **The bench against a real server configures its fake cameras again:** they listen on the loopback, so the bench allows it in the server settings of its own temporary data folder.
 
 ### Changed
+
+- **The workflows that fetch other repositories try a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red.
+
+- The READMEs state the current number of tests (498).
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 
