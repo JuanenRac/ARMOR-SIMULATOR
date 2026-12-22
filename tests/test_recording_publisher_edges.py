@@ -2,7 +2,6 @@
 # GPL-3.0-or-later - see LICENSE
 """Exact limits and wrong values of a recording file and of the delivery to a server."""
 import io
-import json
 import sys
 import tempfile
 import threading
