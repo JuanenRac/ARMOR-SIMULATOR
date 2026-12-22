@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The READMEs state the current number of tests (498).
+
+
 - Dependabot proposes dependency updates once a week, grouped.
 
 ### Added
