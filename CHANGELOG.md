@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The bench turns on `devices.allow_loopback` of the server it starts, so its fake cameras on the loopback are still taken.
+
 - The test count in the READMEs matches the tests that run now.
 
 ## [0.4.3] - Stricter recording input and more error tests
