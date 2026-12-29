@@ -102,6 +102,22 @@ ARMOR-SIMULATOR 让家族的其他部分无需硬件就能试用：它扮演雷�
   <img src="images/architecture.svg" alt="ARMOR-SIMULATOR 的架构：谁调用它、它包含什么、它依赖什么" width="100%">
 </p>
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/radar-telemetry.png" alt="雷达遥测" width="100%">
+</p>
+
+<p align="center"><em>命令行输出一个模拟雷达节点跟踪两名入侵者时发送的消息。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/energy-day.png" alt="模拟的一天能源数据" width="100%">
+</p>
+
+<p align="center"><em>模拟的逆变器和由两个模块组成的电池组，逐个电芯显示。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 |
@@ -218,7 +234,7 @@ ARMOR-SIMULATOR/
 ├── tools/                               共享的 CI 检查和项目工具
 ├── .github/                             CI 工作流以及 Issue 和 Pull Request 模板
 ├── examples/                            可供起步的报警场景与能源模型设置
-├── images/                              横幅、图标和本 README 的两幅图
+├── images/                              横幅图、图标、图片和屏幕截图
 ├── Dockerfile .dockerignore             虚拟测试台镜像
 ├── docker/                              bench.sh,虚拟测试台的入口
 ├── build.sh build.bat                   通过共享的项目工作流构建

@@ -102,6 +102,22 @@ ARMOR-SIMULATOR es cómo se prueba el resto de la familia sin hardware: hace de 
   <img src="images/architecture.svg" alt="Arquitectura de ARMOR-SIMULATOR: quién lo llama, qué contiene y de qué depende" width="100%">
 </p>
 
+## 🖼️ Capturas de pantalla
+
+Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna instalación real detrás.
+
+<p align="center">
+  <img src="images/screenshots/radar-telemetry.png" alt="Telemetría de radar" width="100%">
+</p>
+
+<p align="center"><em>La línea de órdenes emite los mensajes de un nodo de radar simulado que sigue a dos intrusos.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/energy-day.png" alt="Un día de energía simulado" width="100%">
+</p>
+
+<p align="center"><em>Un inversor simulado y una torre de baterías de dos módulos, celda a celda.</em></p>
+
 ## 🔒 Seguridad y protección
 
 | Amenaza | Defensa |
@@ -218,7 +234,7 @@ ARMOR-SIMULATOR/
 ├── tools/                               las comprobaciones de CI compartidas y las herramientas del proyecto
 ├── .github/                             flujo de CI y plantillas de issues y pull requests
 ├── examples/                            escenarios de alarma y ajustes del modelo de energía para empezar
-├── images/                              banner, icono y las dos imágenes de este README
+├── images/                              banner, icono, imágenes y capturas del README
 ├── Dockerfile .dockerignore             imagen del banco virtual
 ├── docker/                              bench.sh, la entrada del banco virtual
 ├── build.sh build.bat                   compilar con el flujo de proyecto compartido

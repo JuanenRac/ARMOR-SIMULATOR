@@ -1,0 +1,50 @@
+{
+  "screens": [
+    {
+      "file": "radar-telemetry.png",
+      "alt": {
+        "en": "Radar telemetry",
+        "es": "Telemetría de radar",
+        "de": "Radar-Telemetrie",
+        "fr": "Télémétrie radar",
+        "it": "Telemetria radar",
+        "ja": "レーダーのテレメトリ",
+        "zh": "雷达遥测",
+        "pt": "Telemetria de radar"
+      },
+      "caption": {
+        "en": "The command line emits the messages of a simulated radar node that follows two intruders.",
+        "es": "La línea de órdenes emite los mensajes de un nodo de radar simulado que sigue a dos intrusos.",
+        "de": "Die Kommandozeile sendet die Nachrichten eines simulierten Radarknotens, der zwei Eindringlinge verfolgt.",
+        "fr": "La ligne de commande émet les messages d'un nœud radar simulé qui suit deux intrus.",
+        "it": "La riga di comando emette i messaggi di un nodo radar simulato che segue due intrusi.",
+        "ja": "コマンドラインが、2 人の侵入者を追う模擬レーダーノードのメッセージを出力します。",
+        "zh": "命令行输出一个模拟雷达节点跟踪两名入侵者时发送的消息。",
+        "pt": "A linha de comandos emite as mensagens de um nó de radar simulado que segue dois intrusos."
+      }
+    },
+    {
+      "file": "energy-day.png",
+      "alt": {
+        "en": "A simulated day of energy",
+        "es": "Un día de energía simulado",
+        "de": "Ein simulierter Energietag",
+        "fr": "Une journée d'énergie simulée",
+        "it": "Una giornata di energia simulata",
+        "ja": "模擬した 1 日の電力",
+        "zh": "模拟的一天能源数据",
+        "pt": "Um dia de energia simulado"
+      },
+      "caption": {
+        "en": "A simulated inverter and a battery stack of two modules, cell by cell.",
+        "es": "Un inversor simulado y una torre de baterías de dos módulos, celda a celda.",
+        "de": "Ein simulierter Wechselrichter und ein Batteriestapel aus zwei Modulen, Zelle für Zelle.",
+        "fr": "Un onduleur simulé et une pile de batteries de deux modules, cellule par cellule.",
+        "it": "Un inverter simulato e una torre di batterie di due moduli, cella per cella.",
+        "ja": "模擬インバーターと 2 モジュールのバッテリー、セルごとの値。",
+        "zh": "模拟的逆变器和由两个模块组成的电池组，逐个电芯显示。",
+        "pt": "Um inversor simulado e um bloco de baterias de dois módulos, célula a célula."
+      }
+    }
+  ]
+}
