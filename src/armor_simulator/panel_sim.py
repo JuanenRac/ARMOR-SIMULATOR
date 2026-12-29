@@ -244,6 +244,9 @@ def verify_panel_map(
         return ["the arming modes are off in the server (alarm.arming_modes): turn them on in Studio, Configuration > Security"], log
     if not first.get("panel_sync_enabled"):
         return ["the panel sync is off in the server (alarm.mode_panel_sync): turn it on in Studio, Configuration > Security"], log
+    others = _other_panels(session, panel.node_id)   # one of the cases leaves the list out, which is every panel
+    if others:
+        return [others], log
     raw_map = first.get("panel_map")
     original_panel_map: dict[str, Any] = raw_map if isinstance(raw_map, dict) else {}
     base = {"modes": first.get("modes"), **({"schedule": first.get("schedule")} if first.get("schedule") is not None else {})}
@@ -305,6 +308,17 @@ def verify_panel_map(
     return problems, log
 
 
+def _other_panels(session: Any, node_id: str) -> str:
+    """Choosing a mode makes the server ask every panel it knows to arm, and disarming the server does not disarm them: with any panel but the simulated one, nothing is chosen."""
+    try:
+        answer: dict[str, Any] = session.call("GET", "/api/v1/alarm/nodes") or {}
+        nodes = answer["nodes"]
+        names = sorted(str(node["node_id"]) for node in nodes if str(node["node_id"]) != node_id)
+    except Exception as error:   # noqa: BLE001 - without the list nothing can be chosen safely
+        return f"the panels the server knows could not be read ({error}): no mode was chosen"
+    return f"the server knows other panels ({', '.join(names)}) and this check would arm them: run it on a server with the simulated panel only" if names else ""
+
+
 def verify_panel_sync(
     session: Any, panel: SimulatedPanel, *, pin: str | None = None, modes: tuple[str, ...] = ("away", "home", "night"), behaviors: tuple[str, ...] = BEHAVIORS, wait_s: float = 9.0,
     clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep,
@@ -318,6 +332,9 @@ def verify_panel_sync(
         return ["the arming modes are off in the server (alarm.arming_modes): turn them on in Studio, Configuration > Security"], log
     if not first.get("panel_sync_enabled"):
         return ["the panel sync is off in the server (alarm.mode_panel_sync): turn it on in Studio, Configuration > Security"], log
+    others = _other_panels(session, panel.node_id)
+    if others:
+        return [others], log
     original = panel.behavior
     try:
         for behavior in behaviors:

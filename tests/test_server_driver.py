@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import tempfile
 import threading
 import unittest
 from datetime import datetime, timezone
@@ -30,6 +31,8 @@ class FakeServer:
         self.calls: list[tuple[str, str, Any]] = []
         self.enabled = True
         self.modes: dict[str, Any] = {"away": {}, "home": {}, "night": {}}
+        self.schedule: list[Any] = []
+        self.panel_map: dict[str, Any] = {}
         self.mode_refusal: tuple[int, str] | None = None
         self.login_status = 201
         self.alarms: list[dict[str, Any]] = []
@@ -55,7 +58,7 @@ class FakeServer:
             def do_GET(self) -> None:
                 owner.calls.append(("GET", self.path, None))
                 if self.path == "/api/v1/alarm/modes":
-                    self._answer(200, {"enabled": owner.enabled, "revision": 3, "modes": owner.modes, "schedule": []})
+                    self._answer(200, {"enabled": owner.enabled, "revision": 3, "modes": owner.modes, "schedule": owner.schedule, "panel_map": owner.panel_map})
                 elif self.path == "/api/v1/alarms":
                     self._answer(200, {"active": owner.alarms, "recent": []})
                 else:
@@ -211,6 +214,23 @@ class DriveTests(unittest.TestCase):
         self.assertEqual(kinds, {"telemetry", "health"})
         self.assertEqual(self.clock.now - T0, 30)   # one second of the clock per second of scenario
         self.assertEqual(result.observed, [{"t_s": 5.0, "code": "intrusion", "node": "n1", "severity": "high"}])
+
+    def test_the_modes_of_the_owner_come_back_whatever_happens(self):
+        owners = {"away": {"entry_delay_s": 30}, "home": {"defends": ["zone:Hall"]}, "night": {}}
+        calendar = [{"mode": "night", "days": [1], "at": "23:00"}]
+        mapping = {"profiles": {"home": "away"}}
+        for refusal in (None, (409, "no_zones_assigned")):
+            self.server.calls.clear()
+            self.server.modes, self.server.schedule, self.server.panel_map, self.server.mode_refusal = owners, calendar, mapping, refusal
+            with tempfile.TemporaryDirectory() as folder:
+                try:
+                    self.run_scenario(parse_scenario(short()), apply_modes=True, backup_dir=Path(folder))
+                except DriverError:
+                    self.assertIsNotNone(refusal)
+                puts = [call[2] for call in self.server.calls if call[0] == "PUT"]
+                self.assertEqual([(put["schedule"], put["panel_map"]) for put in puts], [(calendar, mapping)] * 2)
+                self.assertEqual(puts[-1]["modes"], owners)
+                self.assertEqual(list(Path(folder).iterdir()), [], "the copy is removed once the document is back")
 
     def test_an_expectation_with_a_zone_is_checked_against_the_alarm_of_its_node(self):
         scenario = parse_scenario(short({"expect": {"alarms": [{"code": "intrusion", "zone": "a", "at_s": [2, 10]}], "forbidden": [{"code": "intrusion", "zone": "b", "from_s": 0, "to_s": 19}]}}))
