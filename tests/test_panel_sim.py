@@ -31,6 +31,7 @@ class ModelServer:
         self.counter = 0
 
     panel_map: dict[str, Any] = {}
+    other_panels: tuple[str, ...] = ()
     revision = 1
     ignore_only = False
     ignore_profiles = False
@@ -44,6 +45,8 @@ class ModelServer:
                 self.revision += 1
                 return {"revision": self.revision}
             return {"enabled": True, "panel_sync_enabled": self.sync_enabled, "revision": self.revision, "modes": {"away": {}, "home": {}, "night": {}}, "panel_map": self.panel_map}
+        if path == "/api/v1/alarm/nodes":
+            return {"nodes": [{"node_id": name} for name in (self.panel.node_id, *self.other_panels)]}
         if path == "/api/v1/status":
             state: dict[str, Any] = {"mode": "armed" if self.mode != "disarmed" else "disarmed", "arming_mode": self.mode}
             if self.hold_back and self.sync and self.sync["status"] != "confirmed":
@@ -87,6 +90,18 @@ class ModelServer:
 def run(**flags: bool) -> tuple[list[str], list[str]]:
     panel = SimulatedPanel()
     return verify_panel_sync(ModelServer(panel, **flags), panel, wait_s=0, sleep=lambda _s: None)
+
+
+class RealPanelTests(unittest.TestCase):
+    def test_with_a_panel_besides_the_simulated_one_no_mode_is_chosen(self) -> None:
+        for check in (verify_panel_sync, verify_panel_map):
+            panel = SimulatedPanel()
+            server = ModelServer(panel)
+            server.other_panels = ("panel-hall",)
+            problems, _ = check(server, panel, wait_s=0, sleep=lambda _s: None)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("panel-hall", problems[0])
+            self.assertEqual((server.mode, server.revision, server.counter), ("disarmed", 1, 0))
 
 
 class PanelMapCheckTests(unittest.TestCase):

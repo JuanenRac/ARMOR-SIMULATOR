@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from http.cookiejar import CookieJar
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
@@ -209,7 +210,7 @@ def _observed(alarms: dict[str, Any], t0_server_ms: float) -> list[dict[str, Any
 
 def drive(
     scenario: Scenario, session: Session, *, ingest_url: str, ingest_token: str, per_node: bool = False, apply_modes: bool = False, pin: str | None = None, health_every: int = 5,
-    settle_s: float = 3.0, clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep, send: Callable[..., int] = post,
+    settle_s: float = 3.0, clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep, send: Callable[..., int] = post, backup_dir: Path | None = None,
 ) -> DriveResult:
     """Plays the scenario against the server and compares what it raised with the expectation. Raises DriverError when the server is not ready or refuses an order."""
     log: list[str] = []
@@ -219,11 +220,20 @@ def drive(
     state: dict[str, Any] = session.call("GET", "/api/v1/alarm/modes") or {}
     if wants_modes and not state.get("enabled"):
         raise DriverError("the scenario uses the home or night mode and the arming modes are off in the server: an administrator turns them on in Studio (Configuration > Security) and the run is repeated")
+    before: dict[str, Any] = {key: state[key] for key in ("modes", "schedule", "panel_map") if key in state}
+    saved: Path | None = None
     if apply_modes:
-        document = modes_document(scenario)
+        # The PUT replaces the whole document: the timetable and the mapping of the panels of the owner travel with it, and what was there is kept in a file until it is back.
+        document = {**before, **modes_document(scenario), "schedule": before.get("schedule", [])}
+        saved = (backup_dir or Path.cwd()) / f"armor-modes-before-{int(clock())}.json"
+        try:
+            saved.write_text(json.dumps(before, indent=1) + "\n", encoding="utf-8")
+        except OSError as error:
+            raise DriverError(f"the definitions of the modes could not be kept in {saved} ({error}): nothing was changed") from None
         try:
             session.call("PUT", "/api/v1/alarm/modes", {"revision": state.get("revision"), **document})
         except Refusal as refusal:
+            saved.unlink(missing_ok=True)
             raise DriverError(f"the definitions of the modes were refused (HTTP {refusal.status} {refusal.code}): an administrator account is needed, and the nodes must be named as node:<id>") from None
         log.append("modes defined in the server: " + json.dumps({mode: definition.get("defends", []) for mode, definition in document["modes"].items() if mode != "away"}, sort_keys=True))
     elif wants_modes:
@@ -233,6 +243,29 @@ def drive(
         if mine != theirs:
             raise DriverError(f"the modes defined in the server ({theirs}) are not what the scenario needs ({mine}); add --apply-modes to define them (an administrator account)")
 
+    try:
+        return _play(scenario, checked, zone_notes, changes, session, log, ingest_url=ingest_url, ingest_token=ingest_token, per_node=per_node, pin=pin, health_every=health_every,
+                     settle_s=settle_s, clock=clock, sleep=sleep, send=send)
+    finally:
+        if saved is not None:
+            _put_back_modes(session, before, saved, log)
+
+
+def _put_back_modes(session: Session, before: dict[str, Any], saved: Path, log: list[str]) -> None:
+    """The definitions the server had before the run. When they cannot be put back, the file that holds them stays and is named."""
+    try:
+        now: dict[str, Any] = session.call("GET", "/api/v1/alarm/modes") or {}
+        session.call("PUT", "/api/v1/alarm/modes", {"revision": now.get("revision"), **before})
+    except (DriverError, Refusal) as error:
+        raise DriverError(f"the definitions of the modes of the server could NOT be put back ({error}): they are in {saved}") from None
+    saved.unlink(missing_ok=True)
+    log.append("the definitions of the modes of the server are back as they were")
+
+
+def _play(
+    scenario: Scenario, checked: Scenario, zone_notes: list[str], changes: list[tuple[int, str]], session: Session, log: list[str], *, ingest_url: str, ingest_token: str, per_node: bool,
+    pin: str | None, health_every: int, settle_s: float, clock: Callable[[], float], sleep: Callable[[float], None], send: Callable[..., int],
+) -> DriveResult:
     start_ms = int(clock() * 1000)
     t0 = clock()
     pending = list(changes)
