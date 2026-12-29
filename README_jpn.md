@@ -102,6 +102,22 @@ ARMOR-SIMULATOR は、ハードウェアなしでファミリーの他の部分�
   <img src="images/architecture.svg" alt="ARMOR-SIMULATOR のアーキテクチャ：呼び出し元、内部、依存先" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/radar-telemetry.png" alt="レーダーのテレメトリ" width="100%">
+</p>
+
+<p align="center"><em>コマンドラインが、2 人の侵入者を追う模擬レーダーノードのメッセージを出力します。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/energy-day.png" alt="模擬した 1 日の電力" width="100%">
+</p>
+
+<p align="center"><em>模擬インバーターと 2 モジュールのバッテリー、セルごとの値。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 対策 |
@@ -218,7 +234,7 @@ ARMOR-SIMULATOR/
 ├── tools/                               共通の CI チェックとプロジェクトツール
 ├── .github/                             CI ワークフローと Issue・Pull Request のテンプレート
 ├── examples/                            出発点となるアラームシナリオとエネルギーモデルの設定
-├── images/                              バナー、アイコン、この README の 2 つの図
+├── images/                              バナー、アイコン、画像、スクリーンショット
 ├── Dockerfile .dockerignore             仮想ベンチのイメージ
 ├── docker/                              bench.sh、仮想ベンチの入口
 ├── build.sh build.bat                   共通のプロジェクトワークフローでビルド

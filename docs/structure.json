@@ -495,14 +495,14 @@
         {
           "name": "images/",
           "desc": {
-            "en": "banner, icon and the two pictures of this README",
-            "es": "banner, icono y las dos imágenes de este README",
-            "de": "Banner, Symbol und die zwei Bilder dieses READMEs",
-            "fr": "bannière, icône et les deux images de ce README",
-            "it": "banner, icona e le due immagini di questo README",
-            "ja": "バナー、アイコン、この README の 2 つの図",
-            "zh": "横幅、图标和本 README 的两幅图",
-            "pt": "faixa, ícone e as duas imagens deste README"
+            "en": "banner, icon, README pictures and screenshots",
+            "es": "banner, icono, imágenes y capturas del README",
+            "de": "Banner, Symbol, README-Bilder und Screenshots",
+            "fr": "bannière, icône, images et captures du README",
+            "it": "banner, icona, immagini e schermate",
+            "ja": "バナー、アイコン、画像、スクリーンショット",
+            "zh": "横幅图、图标、图片和屏幕截图",
+            "pt": "faixa, ícone, imagens e capturas do README"
           }
         }
       ]

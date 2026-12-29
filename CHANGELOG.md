@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - The bench turns on `devices.allow_loopback` of the server it starts, so its fake cameras on the loopback are still taken.
 
 - The test count in the READMEs matches the tests that run now.
