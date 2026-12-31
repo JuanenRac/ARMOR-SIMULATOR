@@ -4,16 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.4.4] - The bench no longer touches the arming timetable or real panels
+
 ### Fixed
 
 - **`--apply-modes` no longer deletes the arming timetable of the server:** the timetable and the mapping of the panels travel with the definitions, and the document that was there is put back at the end, also when the run fails.
 - **The panel check never arms a real panel:** when the server knows any panel besides the simulated one, no mode is chosen.
-
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - The bench turns on `devices.allow_loopback` of the server it starts, so its fake cameras on the loopback are still taken.
-
 - The test count in the READMEs matches the tests that run now.
-
 
 ## [0.4.3] - Stricter recording input and more error tests
 - Dependabot proposes dependency updates once a week, grouped.
