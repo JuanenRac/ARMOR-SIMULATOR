@@ -27,14 +27,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
-  <img src="https://img.shields.io/badge/Tests-527%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-538%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.4.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what runs today:** Scenarios, faults, delivery to a server and the 527 tests are real, and the simulator is what feeds a server on a computer when no node is plugged in. The geometry is **illustrative**, not a model of the real LD2450 radar, and nothing here has been compared with real hardware.
+**Honesty check - what runs today:** Scenarios, faults, delivery to a server and the 538 tests are real, and the simulator is what feeds a server on a computer when no node is plugged in. The geometry is **illustrative**, not a model of the real LD2450 radar, and nothing here has been compared with real hardware.
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | Maturity | Established |
 | Role | Offline telemetry and environment simulator (family: Testing, parent: ARMOR-COMMON) |
 | Stack | Python 3.11+, standard library only |
-| Tests | 527 (`python -m unittest discover -s tests`) |
-| Scenarios and faults | 4 scenarios, 7 faults (3 break the contract on purpose) |
+| Tests | 538 (`python -m unittest discover -s tests`) |
+| Scenarios and faults | 5 scenarios, 7 faults (3 break the contract on purpose) |
 | Runs on | Any computer, or CI |
 | On real hardware | Not applicable: it is the stand-in for hardware, used on a computer |
 | License | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Software | 🟢 | The scenarios, the faults and the delivery to a server work; it is what feeds a server on a computer when no node is plugged in. |
-| Tests | 🟢 | 527 tests pass (`python -m unittest discover -s tests`). |
+| Tests | 🟢 | 538 tests pass (`python -m unittest discover -s tests`). |
 | Protocols and data | 🟠 | The geometry is illustrative, not a model of the real LD2450 radar, and nothing has been compared with real hardware. |
 | Integration | 🟢 | It delivers its messages to a server in the tests, and the server of the CM5 test bench can be fed by it. |
 | Documentation | 🟢 | Eight languages and the changelog are up to date. |
@@ -81,7 +81,6 @@ Each line is one part of this repository and the light says how far it is today.
 * **Realistic energy data:** `--energy` emits an inverter, a battery stack and an electrical node from a real-time model (a sun with clouds, a house by the hour, a tariff, a Pylontech-style battery with cycles, a noisy meter with holes), deterministic for a seed and tuned from a JSON file. Without the new options the output is exactly what it was.
 * **The energy meters over TCP:** `--meter-bus-port` plays the serial line of a PZEM-004T and a PZEM-017 (Modbus-RTU, read only, a bad CRC gets no answer, a write is refused) with the readings of `--electrical`, with a JSON file for the meters, thresholds and faults, so the code that reads the meters can be tried without one.
 * **Fake IP cameras over HTTP:** `--camera-port` plays IP cameras that answer their snapshot address with a grey PNG that changes like a scene (nothing moves, a person walks across, the light flickers, a night with noise, a waving tree), with an optional Basic or Digest login and faults on purpose (an error status, a body that is not a picture, an empty or oversize body, a late answer), so the code that fetches a camera's picture can be tried without a camera. It is read only, listens on the loopback and speaks no RTSP.
-* **The other nodes, several at once and a broker:** `--nodes` simulates up to eight radar nodes (with `--scenario relay` one walker passes from node to node), `--info`, `--alarm-node` and `--network-node` add the information of a node, an alarm panel and a network watcher, an alarm scenario can move people along a polyline at a set speed (`walk`), and `--mqtt-url` also publishes every message on a broker of this machine or a private network, so the MQTT road of the server is exercised too.
 * **The other nodes, several at once and a broker:** `--nodes` simulates up to eight radar nodes (with `--scenario relay` one walker passes from node to node), `--info`, `--alarm-node` and `--network-node` add the information of a node, an alarm panel and a network watcher, an alarm scenario can move people along a polyline at a set speed (`walk`), and `--mqtt-url` also publishes every message on a broker of this machine or a private network, so the MQTT road of the server is exercised too.
 * **The other nodes, several at once and a broker:** `--nodes` simulates up to eight radar nodes (with `--scenario relay` one walker passes from node to node), `--info`, `--alarm-node` and `--network-node` add the information of a node, an alarm panel and a network watcher, an alarm scenario can move people along a polyline at a set speed (`walk`), and `--mqtt-url` also publishes every message on a broker of this machine or a private network, so the MQTT road of the server is exercised too.
 * **Scenarios against a real server:** `--drive-server` plays an alarm scenario against an ARMOR-SERVER that has the arming modes on, turns its `mode` events into orders to the server in real time and checks the alarms the server raised; `server_modes` says what home and night defend and `--apply-modes` defines it in the server. The password comes only from the environment or a file.
@@ -124,7 +123,7 @@ Captured on a test bench with made-up sample data and no real installation behin
 |---|---|
 | Sending to a strange destination | Only a plain http(s) origin is accepted (no path, no credentials); a 4xx stops the run, a 5xx or a network error is retried three times |
 | The token shows in the process list | `--ingest-token` is discouraged; use `ARMOR_INGEST_TOKEN` or `--ingest-token-file`; nothing writes the token anywhere |
-| A test reaches a real server by accident | Nothing is sent unless you give `--server-url` and a token; there is no broker client at all |
+| A test reaches a real server by accident | Nothing is sent unless you give `--server-url` or `--mqtt-url`, and only this machine is reached without `--allow-network` |
 | Messages that break the contract on purpose | `corrupt-lux`, `unknown-field` and `oversized-targets` need `--allow-invalid` and cannot be combined with `--validate` |
 | Hostile input on the command line | The node id must match `^[a-z0-9][a-z0-9_-]{0,63}$` and `--count` is 1 to 10 000 |
 
@@ -256,7 +255,7 @@ ARMOR-SIMULATOR/
 **Known limits today**
 
 * The geometry is illustrative, not a model of the real LD2450 radar, and nothing has been compared with real hardware.
-* It speaks HTTP to a server only; publishing to an MQTT broker is deliberately not built in.
+* It delivers over HTTP and, with `--mqtt-url`, to an MQTT broker; another machine needs `--allow-network`.
 
 **Next**
 

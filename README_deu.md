@@ -27,14 +27,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 oder neuer">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Sprache">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
-  <img src="https://img.shields.io/badge/Tests-527%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-538%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.4.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Reifegrad">
 </p>
 
 ---
 
-**Ehrlichkeitsprüfung - was heute läuft:** Die Szenarien, die Fehler, die Zustellung an einen Server und die 527 Tests sind real, und der Simulator speist einen Server auf einem Computer, wenn kein Knoten angeschlossen ist. Die Geometrie ist **veranschaulichend**, kein Modell des echten LD2450-Radars, und nichts davon wurde mit echter Hardware verglichen.
+**Ehrlichkeitsprüfung - was heute läuft:** Die Szenarien, die Fehler, die Zustellung an einen Server und die 538 Tests sind real, und der Simulator speist einen Server auf einem Computer, wenn kein Knoten angeschlossen ist. Die Geometrie ist **veranschaulichend**, kein Modell des echten LD2450-Radars, und nichts davon wurde mit echter Hardware verglichen.
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | Reifegrad | Etabliert |
 | Rolle | Offline-Simulator für Telemetrie und Umgebung (Familie: Testing, übergeordnet: ARMOR-COMMON) |
 | Technik | Python 3.11+, nur Standardbibliothek |
-| Tests | 527 (`python -m unittest discover -s tests`) |
-| Szenarien und Fehler | 4 Szenarien, 7 Fehler (3 brechen den Vertrag absichtlich) |
+| Tests | 538 (`python -m unittest discover -s tests`) |
+| Szenarien und Fehler | 5 Szenarien, 7 Fehler (3 brechen den Vertrag absichtlich) |
 | Läuft auf | Jeder Computer oder CI |
 | Auf echter Hardware | Nicht zutreffend: er ist der Hardware-Ersatz, auf einem Computer benutzt |
 | Lizenz | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Software | 🟢 | Die Szenarien, die Störungen und die Übergabe an einen Server funktionieren; er speist einen Server auf einem Rechner, wenn kein Knoten angeschlossen ist. |
-| Tests | 🟢 | 527 Tests bestehen (`python -m unittest discover -s tests`). |
+| Tests | 🟢 | 538 Tests bestehen (`python -m unittest discover -s tests`). |
 | Protokolle und Daten | 🟠 | Die Geometrie ist anschaulich und kein Modell des echten LD2450-Radars, und nichts wurde mit echter Hardware verglichen. |
 | Integration | 🟢 | Er übergibt seine Nachrichten in den Tests an einen Server, und der Server des CM5-Prüfstands kann damit gespeist werden. |
 | Dokumentation | 🟢 | Acht Sprachen und das Änderungsprotokoll sind aktuell. |
@@ -81,7 +81,6 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * **Realistische Energiedaten:** `--energy` gibt einen Wechselrichter, einen Batteriestapel und einen Elektroknoten aus einem Echtzeitmodell aus (Sonne mit Wolken, ein Haus im Stundenverlauf, ein Tarif, eine Pylontech-artige Batterie mit Zyklen, ein verrauschter Zähler mit Lücken), deterministisch für einen Seed und über eine JSON-Datei einstellbar. Ohne die neuen Optionen bleibt die Ausgabe genau wie zuvor.
 * **Die Energiezähler über TCP:** `--meter-bus-port` spielt die serielle Leitung eines PZEM-004T und eines PZEM-017 (Modbus-RTU, nur lesend, bei falschem CRC keine Antwort, ein Schreibzugriff wird abgelehnt) mit den Messwerten von `--electrical`, mit einer JSON-Datei für Zähler, Schwellen und Fehler, damit der Code, der die Zähler liest, ohne Zähler erprobt werden kann.
 * **Falsche IP-Kameras über HTTP:** `--camera-port` spielt IP-Kameras, die unter ihrer Standbild-Adresse ein graues PNG liefern, das sich wie eine Szene ändert (nichts bewegt sich, eine Person läuft durchs Bild, das Licht flackert, eine Nacht mit Rauschen, ein wehender Baum), mit optionalem Basic- oder Digest-Login und absichtlichen Fehlern (ein Fehlerstatus, ein Inhalt, der kein Bild ist, ein leerer oder zu großer Inhalt, eine späte Antwort), damit der Code, der das Bild einer Kamera abruft, ohne Kamera erprobt werden kann. Nur lesend, hört auf der Loopback-Adresse und spricht kein RTSP.
-* **Die anderen Knoten, mehrere zugleich und ein Broker:** `--nodes` simuliert bis zu acht Radarknoten (mit `--scenario relay` geht ein Läufer von Knoten zu Knoten), `--info`, `--alarm-node` und `--network-node` fügen die Angaben eines Knotens, eine Alarmzentrale und einen Netzwächter hinzu, ein Alarmszenario kann Personen mit fester Geschwindigkeit entlang eines Polygonzugs bewegen (`walk`), und `--mqtt-url` veröffentlicht jede Nachricht zusätzlich auf einem Broker dieses Rechners oder eines privaten Netzes, sodass auch der MQTT-Weg des Servers geprüft wird.
 * **Die anderen Knoten, mehrere zugleich und ein Broker:** `--nodes` simuliert bis zu acht Radarknoten (mit `--scenario relay` geht ein Läufer von Knoten zu Knoten), `--info`, `--alarm-node` und `--network-node` fügen die Angaben eines Knotens, eine Alarmzentrale und einen Netzwächter hinzu, ein Alarmszenario kann Personen mit fester Geschwindigkeit entlang eines Polygonzugs bewegen (`walk`), und `--mqtt-url` veröffentlicht jede Nachricht zusätzlich auf einem Broker dieses Rechners oder eines privaten Netzes, sodass auch der MQTT-Weg des Servers geprüft wird.
 * **Die anderen Knoten, mehrere zugleich und ein Broker:** `--nodes` simuliert bis zu acht Radarknoten (mit `--scenario relay` geht ein Läufer von Knoten zu Knoten), `--info`, `--alarm-node` und `--network-node` fügen die Angaben eines Knotens, eine Alarmzentrale und einen Netzwächter hinzu, ein Alarmszenario kann Personen mit fester Geschwindigkeit entlang eines Polygonzugs bewegen (`walk`), und `--mqtt-url` veröffentlicht jede Nachricht zusätzlich auf einem Broker dieses Rechners oder eines privaten Netzes, sodass auch der MQTT-Weg des Servers geprüft wird.
 * **Szenarien gegen einen echten Server:** `--drive-server` spielt ein Alarmszenario gegen einen ARMOR-SERVER mit eingeschalteten Scharfschaltmodi ab, macht aus seinen `mode`-Ereignissen Befehle an den Server in Echtzeit und prüft die Alarme, die der Server ausgelöst hat; `server_modes` legt fest, was Zuhause und Nacht schützen, und `--apply-modes` definiert es im Server. Das Passwort kommt nur aus der Umgebung oder einer Datei.
@@ -124,7 +123,7 @@ Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echt
 |---|---|
 | Senden an ein fremdes Ziel | Nur ein einfacher http(s)-Ursprung wird akzeptiert (ohne Pfad und Zugangsdaten); ein 4xx stoppt den Lauf, ein 5xx oder Netzfehler wird dreimal wiederholt |
 | Das Token erscheint in der Prozessliste | `--ingest-token` wird nicht empfohlen; nutze `ARMOR_INGEST_TOKEN` oder `--ingest-token-file`; nichts schreibt das Token irgendwohin |
-| Ein Test erreicht versehentlich einen echten Server | Es wird nichts gesendet, außer du gibst `--server-url` und ein Token an; es gibt gar keinen Broker-Client |
+| Ein Test erreicht versehentlich einen echten Server | Es wird nichts gesendet, außer du gibst `--server-url` oder `--mqtt-url` an, und ohne `--allow-network` wird nur dieser Rechner erreicht |
 | Absichtlich vertragsbrechende Nachrichten | `corrupt-lux`, `unknown-field` und `oversized-targets` brauchen `--allow-invalid` und sind nicht mit `--validate` kombinierbar |
 | Feindliche Eingabe auf der Kommandozeile | Die Knoten-ID muss `^[a-z0-9][a-z0-9_-]{0,63}$` erfüllen und `--count` liegt zwischen 1 und 10 000 |
 
@@ -256,7 +255,7 @@ ARMOR-SIMULATOR/
 **Bekannte Grenzen heute**
 
 * Die Geometrie ist illustrativ, kein Modell des echten LD2450-Radars, und nichts wurde mit echter Hardware verglichen.
-* Er spricht nur HTTP mit einem Server; das Veröffentlichen an einen MQTT-Broker ist absichtlich nicht eingebaut.
+* Er liefert über HTTP und, mit `--mqtt-url`, an einen MQTT-Broker; für einen anderen Rechner ist `--allow-network` nötig.
 
 **Als Nächstes**
 

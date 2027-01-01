@@ -27,14 +27,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
-  <img src="https://img.shields.io/badge/Tests-527%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-538%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.4.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** Os cenários, as falhas, a entrega a um servidor e os 527 testes são reais, e o simulador é o que alimenta um servidor num computador quando nenhum nó está ligado. A geometria é **ilustrativa**, não um modelo do radar LD2450 real, e nada disto foi comparado com hardware real.
+**Verificação de honestidade - o que funciona hoje:** Os cenários, as falhas, a entrega a um servidor e os 538 testes são reais, e o simulador é o que alimenta um servidor num computador quando nenhum nó está ligado. A geometria é **ilustrativa**, não um modelo do radar LD2450 real, e nada disto foi comparado com hardware real.
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | Maturidade | Estabelecido |
 | Função | Simulador offline de telemetria e ambiente (família: Testing, pai: ARMOR-COMMON) |
 | Tecnologia | Python 3.11+, só biblioteca padrão |
-| Testes | 527 (`python -m unittest discover -s tests`) |
-| Cenários e falhas | 4 cenários, 7 falhas (3 violam o contrato de propósito) |
+| Testes | 538 (`python -m unittest discover -s tests`) |
+| Cenários e falhas | 5 cenários, 7 falhas (3 violam o contrato de propósito) |
 | Funciona em | Qualquer computador, ou CI |
 | Em hardware real | Não se aplica: é o substituto do hardware, usado num computador |
 | Licença | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Software | 🟢 | Os cenários, as avarias e a entrega a um servidor funcionam; é o que alimenta um servidor num computador quando nenhum nó está ligado. |
-| Testes | 🟢 | Passam 527 testes (`python -m unittest discover -s tests`). |
+| Testes | 🟢 | Passam 538 testes (`python -m unittest discover -s tests`). |
 | Protocolos e dados | 🟠 | A geometria é ilustrativa, não um modelo do radar LD2450 real, e nada foi comparado com hardware real. |
 | Integração | 🟢 | Entrega as suas mensagens a um servidor nos testes, e o servidor da bancada de testes CM5 pode ser alimentado por ele. |
 | Documentação | 🟢 | Oito idiomas e o registo de alterações estão atualizados. |
@@ -81,7 +81,6 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **Dados de energia realistas:** `--energy` emite um inversor, uma pilha de baterias e um nó elétrico a partir de um modelo em tempo real (um sol com nuvens, uma casa hora a hora, uma tarifa, uma bateria do tipo Pylontech com ciclos, um contador com ruído e falhas), determinista para uma semente e ajustável a partir de um ficheiro JSON. Sem as novas opções, a saída é exatamente a de antes.
 * **Os contadores de energia por TCP:** `--meter-bus-port` reproduz a linha série de um PZEM-004T e de um PZEM-017 (Modbus-RTU, só de leitura, um CRC errado não recebe resposta, uma escrita é recusada) com as leituras de `--electrical`, com um ficheiro JSON para os contadores, limiares e falhas, para que o código que lê os contadores possa ser experimentado sem contador.
 * **Câmaras IP falsas por HTTP:** `--camera-port` reproduz câmaras IP que respondem no seu endereço de imagem com um PNG cinzento que muda como uma cena (nada se mexe, uma pessoa atravessa, a luz pisca, uma noite com ruído, uma árvore que baloiça), com login Basic ou Digest opcional e falhas propositadas (um estado de erro, um corpo que não é uma imagem, um corpo vazio ou grande demais, uma resposta tardia), para testar sem câmara o código que pede a imagem de uma câmara. Só de leitura, escuta no loopback e não fala RTSP.
-* **Os outros nós, vários ao mesmo tempo e um broker:** `--nodes` simula até oito nós de radar (com `--scenario relay` um caminhante passa de um nó para o seguinte), `--info`, `--alarm-node` e `--network-node` acrescentam a informação de um nó, uma central de alarme e um vigilante de rede, um cenário de alarme pode mover pessoas ao longo de uma poligonal a uma velocidade dada (`walk`), e `--mqtt-url` publica ainda cada mensagem num broker desta máquina ou de uma rede privada, de modo que também se exercita a via MQTT do servidor.
 * **Os outros nós, vários ao mesmo tempo e um broker:** `--nodes` simula até oito nós de radar (com `--scenario relay` um caminhante passa de um nó para o seguinte), `--info`, `--alarm-node` e `--network-node` acrescentam a informação de um nó, uma central de alarme e um vigilante de rede, um cenário de alarme pode mover pessoas ao longo de uma poligonal a uma velocidade dada (`walk`), e `--mqtt-url` publica ainda cada mensagem num broker desta máquina ou de uma rede privada, de modo que também se exercita a via MQTT do servidor.
 * **Os outros nós, vários ao mesmo tempo e um broker:** `--nodes` simula até oito nós de radar (com `--scenario relay` um caminhante passa de um nó para o seguinte), `--info`, `--alarm-node` e `--network-node` acrescentam a informação de um nó, uma central de alarme e um vigilante de rede, um cenário de alarme pode mover pessoas ao longo de uma poligonal a uma velocidade dada (`walk`), e `--mqtt-url` publica ainda cada mensagem num broker desta máquina ou de uma rede privada, de modo que também se exercita a via MQTT do servidor.
 * **Cenários contra um servidor real:** `--drive-server` reproduz um cenário de alarme contra um ARMOR-SERVER com os modos de armar ativados, transforma os seus eventos `mode` em ordens ao servidor em tempo real e verifica os alarmes que o servidor levantou; `server_modes` diz o que Em casa e Noite defendem e `--apply-modes` define-o no servidor. A palavra-passe vem apenas do ambiente ou de um ficheiro.
@@ -124,7 +123,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 |---|---|
 | Enviar para um destino estranho | Só se aceita uma origem http(s) simples (sem caminho nem credenciais); um 4xx pára a execução, um 5xx ou um erro de rede é repetido três vezes |
 | O token aparece na lista de processos | `--ingest-token` é desaconselhado; use `ARMOR_INGEST_TOKEN` ou `--ingest-token-file`; nada escreve o token em lado nenhum |
-| Um teste chega por engano a um servidor real | Nada é enviado sem `--server-url` e um token; não há nenhum cliente de broker |
+| Um teste chega por engano a um servidor real | Nada é enviado sem `--server-url` ou `--mqtt-url`, e sem `--allow-network` só se chega a esta máquina |
 | Mensagens que violam o contrato de propósito | `corrupt-lux`, `unknown-field` e `oversized-targets` exigem `--allow-invalid` e não se combinam com `--validate` |
 | Entrada hostil na linha de comandos | O id do nó tem de cumprir `^[a-z0-9][a-z0-9_-]{0,63}$` e `--count` vai de 1 a 10 000 |
 
@@ -256,7 +255,7 @@ ARMOR-SIMULATOR/
 **Limites conhecidos hoje**
 
 * A geometria é ilustrativa, não um modelo do radar LD2450 real, e nada foi comparado com hardware real.
-* Só fala HTTP com um servidor; publicar num broker MQTT não está incluído de propósito.
+* Entrega por HTTP e, com `--mqtt-url`, a um broker MQTT; outra máquina exige `--allow-network`.
 
 **A seguir**
 
