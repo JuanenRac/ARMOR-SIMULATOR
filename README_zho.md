@@ -27,14 +27,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Language-Python%203.11%2B-3776ab.svg" alt="Language">
   <img src="https://img.shields.io/badge/Dependencies-none-2ea44f.svg" alt="Dependencies">
-  <img src="https://img.shields.io/badge/Tests-527%20passing-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-538%20passing-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.4.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-established-2EA44F.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性检查 - 今天真正能运行的部分：** 场景、故障、向服务器的投递和 527 个测试都是真实的，没有节点接入时，模拟器用来给计算机上的服务器供数据。几何是**示意性的**，不是真实 LD2450 雷达的模型，这里的一切都没有与真实硬件对比过。
+**诚实性检查 - 今天真正能运行的部分：** 场景、故障、向服务器的投递和 538 个测试都是真实的，没有节点接入时，模拟器用来给计算机上的服务器供数据。几何是**示意性的**，不是真实 LD2450 雷达的模型，这里的一切都没有与真实硬件对比过。
 
 ---
 
@@ -46,8 +46,8 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 成熟 |
 | 角色 | 离线遥测与环境模拟器（家族：Testing，上级：ARMOR-COMMON） |
 | 技术栈 | Python 3.11+，仅标准库 |
-| 测试 | 527 (`python -m unittest discover -s tests`) |
-| 场景与故障 | 4 个场景、7 种故障（其中 3 种故意违反合约） |
+| 测试 | 538 (`python -m unittest discover -s tests`) |
+| 场景与故障 | 5 个场景、7 种故障（其中 3 种故意违反合约） |
 | 运行位置 | 任何计算机或 CI |
 | 真实硬件 | 不适用：它是硬件的替身，在计算机上使用 |
 | 许可证 | GPL-3.0-or-later |
@@ -63,7 +63,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟢 | 场景、故障和向服务器的投递都能工作；没有接入节点时，它为电脑上的服务器提供数据。 |
-| 测试 | 🟢 | 527 项测试通过（`python -m unittest discover -s tests`）。 |
+| 测试 | 🟢 | 538 项测试通过（`python -m unittest discover -s tests`）。 |
 | 协议与数据 | 🟠 | 几何模型仅作示意，并不是真实 LD2450 雷达的模型，也没有与真实硬件对比过。 |
 | 集成 | 🟢 | 测试中它会把消息投递到服务器，CM5 测试台的服务器也可以由它提供数据。 |
 | 文档 | 🟢 | 八种语言和更新日志均为最新。 |
@@ -81,7 +81,6 @@ GPL-3.0-or-later - see LICENSE
 * **真实的能源数据：** `--energy` 根据实时模型（带云的日照、按小时变化的住宅用电、电价、带循环的 Pylontech 式电池、有噪声和缺失的电表）输出逆变器、电池组和电气节点的消息；对同一种子结果确定，并可通过 JSON 文件调整。不使用新选项时，输出与之前完全一致。
 * **通过 TCP 的能量电表:** `--meter-bus-port` 模拟 PZEM-004T 与 PZEM-017 的串行线路（Modbus-RTU,只读,CRC 错误不应答,写入被拒绝）,读数与 `--electrical` 相同,电表、阈值和故障由 JSON 文件设定,无需电表即可测试读取电表的代码。
 * **通过 HTTP 的模拟 IP 摄像头:** `--camera-port` 模拟 IP 摄像头，在其快照地址上返回随场景变化的灰度 PNG（静止不动、有人走过、灯光闪烁、带噪声的夜晚、摇摆的树），可选 Basic 或 Digest 登录，并可故意制造故障（错误状态、不是图片的内容、空内容或过大内容、延迟应答），无需摄像头即可测试获取摄像头图像的代码。只读，监听回环地址，不支持 RTSP。
-* **其他节点、多节点同时运行与代理:** `--nodes` 最多模拟八个雷达节点(用 `--scenario relay` 时一名行人会从一个节点走到下一个),`--info`、`--alarm-node` 和 `--network-node` 分别加入节点信息、报警面板和网络监视器,报警场景可让人以设定速度沿折线移动(`walk`),`--mqtt-url` 还会把每条消息发布到本机或私有网络的代理上,因此服务器的 MQTT 路径也能得到测试。
 * **其他节点、多节点同时运行与代理:** `--nodes` 最多模拟八个雷达节点(用 `--scenario relay` 时一名行人会从一个节点走到下一个),`--info`、`--alarm-node` 和 `--network-node` 分别加入节点信息、报警面板和网络监视器,报警场景可让人以设定速度沿折线移动(`walk`),`--mqtt-url` 还会把每条消息发布到本机或私有网络的代理上,因此服务器的 MQTT 路径也能得到测试。
 * **其他节点、多节点同时运行与代理:** `--nodes` 最多模拟八个雷达节点(用 `--scenario relay` 时一名行人会从一个节点走到下一个),`--info`、`--alarm-node` 和 `--network-node` 分别加入节点信息、报警面板和网络监视器,报警场景可让人以设定速度沿折线移动(`walk`),`--mqtt-url` 还会把每条消息发布到本机或私有网络的代理上,因此服务器的 MQTT 路径也能得到测试。
 * **针对真实服务器的场景：** `--drive-server` 针对已启用布防模式的 ARMOR-SERVER 播放报警场景，把其中的 `mode` 事件实时转成对服务器的命令，并检查服务器发出的报警；`server_modes` 指定在家和夜间保护的对象，`--apply-modes` 把它定义到服务器中。密码只来自环境变量或文件。
@@ -124,7 +123,7 @@ ARMOR-SIMULATOR 让家族的其他部分无需硬件就能试用：它扮演雷�
 |---|---|
 | 发送到可疑目标 | 只接受不带路径和凭据的普通 http(s) 源；4xx 会停止运行，5xx 或网络错误会重试三次 |
 | 令牌出现在进程列表中 | 不建议使用 `--ingest-token`；请使用 `ARMOR_INGEST_TOKEN` 或 `--ingest-token-file`；令牌不会被写到任何地方 |
-| 测试意外连到真实服务器 | 除非提供 `--server-url` 和令牌，否则不会发送任何内容；根本没有代理客户端 |
+| 测试意外连到真实服务器 | 除非提供 `--server-url` 或 `--mqtt-url`，否则不会发送任何内容；不加 `--allow-network` 时只能到达本机 |
 | 故意违反合约的消息 | `corrupt-lux`、`unknown-field` 和 `oversized-targets` 需要 `--allow-invalid`，且不能与 `--validate` 同用 |
 | 命令行上的恶意输入 | 节点 ID 必须匹配 `^[a-z0-9][a-z0-9_-]{0,63}$`，`--count` 范围为 1 到 10 000 |
 
@@ -256,7 +255,7 @@ ARMOR-SIMULATOR/
 **目前已知的限制**
 
 * 几何仅作演示，不是真实 LD2450 雷达的模型，也没有与真实硬件对比过。
-* 只通过 HTTP 与服务器通信；刻意没有内置向 MQTT 代理发布。
+* 通过 HTTP 投递，指定 `--mqtt-url` 时也发布到 MQTT 代理；其他机器需要 `--allow-network`。
 
 **下一步**
 

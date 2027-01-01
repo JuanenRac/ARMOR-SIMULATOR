@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README says what the broker option does and which machines are reached, counts five scenarios and no longer repeats a paragraph.
+
 ### Added
 
 - `--allow-network`: one option for a server or broker on another machine.
