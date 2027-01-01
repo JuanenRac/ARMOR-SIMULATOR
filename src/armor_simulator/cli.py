@@ -14,6 +14,7 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from .alarm_scenarios import ScenarioError, build_stream, load_observed, load_scenario, summary, verify_alarms
 from . import vision_scenarios
@@ -21,7 +22,7 @@ from .energy import MAX_STEPS, DAY_S, energy_messages, load_config
 from .faults import FAULTS, INVALID_FAULTS, TOPIC_KINDS, Message
 from .http_faults import HTTP_FAULTS, MAX_LATENCY_MS, plan as delivery_plan
 from .panel_sim import BEHAVIORS, PanelLink, PanelLinkError, SimulatedPanel, verify_panel_map, verify_panel_sync
-from .publisher import DeliveryError, check_server_url, kind_of, post
+from .publisher import DeliveryError, check_server_url, is_loopback, kind_of, post
 from .recording import RecordingError, load_recording, open_for_recording, tee
 from .scenarios import SCENARIOS, health, scenario_for_node, telemetry
 from .server_driver import DriverError, Session, drive
@@ -41,7 +42,7 @@ NETWORK_EVERY = 5    # samples between the messages of a simulated network watch
 
 
 def messages(node_id: str, count: int, scenario: str, light: str, seed: int, health_every: int, solar: bool = False, electrical: bool = False, *,
-              nodes: tuple[str, ...] = (), info: bool = False, alarm_node: str | None = None, network_node: str | None = None) -> Iterator[Message]:
+              nodes: tuple[str, ...] = (), info: bool = False, contract: str | None = None, alarm_node: str | None = None, network_node: str | None = None) -> Iterator[Message]:
     """The clean message stream: telemetry every second, a health beat every `health_every` samples and, when asked, the solar readings and the electrical node's.
 
     `nodes` simulates several radar nodes at once (the first one also carries the solar and electrical readings); with the scenario `relay` one walker goes from node to node.
@@ -54,7 +55,7 @@ def messages(node_id: str, count: int, scenario: str, light: str, seed: int, hea
             if health_every and sample % health_every == 0:
                 yield f"armor/node/{radar}/health", health(radar, sample)
             if info and sample % INFO_EVERY == 0:
-                yield f"armor/node/{radar}/info", node_info(radar, sample)
+                yield f"armor/node/{radar}/info", node_info(radar, sample, contract=contract)
         if solar:
             yield from solar_messages(radars[0], sample, seed)
         if electrical:
@@ -109,6 +110,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--validate", action="store_true", help="check every message against ARMOR-COMMON before it is emitted")
     parser.add_argument("--interval-ms", type=int, default=0, help="real pause between messages (0 = as fast as possible)")
     parser.add_argument("--server-url", help="deliver to this ARMOR-SERVER origin (http or https, no path)")
+    parser.add_argument("--allow-network", action="store_true", help="required for a server or a broker that is not this machine (--server-url, --mqtt-url, --drive-server and --verify-panel-sync alike): a simulation must not reach a real installation by accident")
+    parser.add_argument("--node-contract", metavar="VERSION", help="with --info, the contracts version the simulated nodes say they were built against ('' says none, as an old firmware does)")
+    parser.add_argument("--panel-key-file", type=Path, metavar="FILE", help="with --verify-panel-sync, a file whose first line is the panel's command key (64 hex digits): only commands the server signed are then taken")
     parser.add_argument("--ingest-token", help="the server's ingest token (visible to other users of the machine in the process list: prefer ARMOR_INGEST_TOKEN or --ingest-token-file)")
     parser.add_argument("--ingest-token-file", type=Path, help="a file with a line ARMOR_INGEST_TOKEN=... (or only the token)")
     parser.add_argument("--per-node-token", action="store_true", help="send each message with the token derived for its node (needed when the server runs with ARMOR_INGEST_STRICT=1)")
@@ -297,7 +301,7 @@ def _verify_panel_sync(parser: argparse.ArgumentParser, args: argparse.Namespace
     if not NODE_ID.match(args.panel_id):
         parser.error("--panel-id must be 1-64 characters: lowercase letters, digits, '-' or '_'")
     server = check_server_url(args.server_url)
-    panel = SimulatedPanel(node_id=args.panel_id)
+    panel = SimulatedPanel(node_id=args.panel_id, command_key=_first_line(parser, args.panel_key_file, "ARMOR_PANEL_KEY"))
     link = PanelLink(panel, args.mqtt_url, username=args.mqtt_user, password=broker_password)
     session = Session(server)
     try:
@@ -363,6 +367,13 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"{option} must be 1-64 characters: lowercase letters, digits, '-' or '_'")
     if (args.info or args.alarm_node or args.network_node) and (args.alarm_scenario or args.replay or args.energy):
         parser.error("--info, --alarm-node and --network-node cannot be combined with --alarm-scenario, --replay or --energy")
+    if not args.allow_network:
+        for option, url, allowed in (("--server-url", args.server_url, False), ("--mqtt-url", args.mqtt_url, args.mqtt_allow_network)):
+            host = urlparse(url).hostname if url else None
+            if host and not allowed and not is_loopback(host):
+                parser.error(f"{option}: {host} is not this machine; add --allow-network if you really mean to send a simulation there")
+    if args.server_url and args.server_url.startswith("http://") and not is_loopback(urlparse(args.server_url).hostname or ""):
+        print("armor-simulator: warning: the token travels in clear over http to another machine", file=sys.stderr)
     if args.mqtt_allow_network and not args.mqtt_url:
         parser.error("--mqtt-allow-network needs --mqtt-url")
     if args.vision_scenario:
@@ -471,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
     sink = None
     if args.mqtt_url:
         try:
-            sink = MqttSink(args.mqtt_url, username=args.mqtt_user, password=_first_line(parser, args.mqtt_password_file, "ARMOR_MQTT_PASSWORD") or None, allow_network=args.mqtt_allow_network)
+            sink = MqttSink(args.mqtt_url, username=args.mqtt_user, password=_first_line(parser, args.mqtt_password_file, "ARMOR_MQTT_PASSWORD") or None, allow_network=args.mqtt_allow_network or args.allow_network)
             sink.open()
         except MqttOutError as error:
             print(f"armor-simulator: {error}", file=sys.stderr)
@@ -489,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         base = energy_messages(args.node_id, energy_config, args.seed, energy_steps, args.energy_step_s)
     else:
         base = messages(args.node_id, args.count, args.scenario, args.light, args.seed, args.health_every, args.solar, args.electrical,
-                        nodes=radars, info=args.info, alarm_node=args.alarm_node, network_node=args.network_node)
+                        nodes=radars, info=args.info, contract=args.node_contract, alarm_node=args.alarm_node, network_node=args.network_node)
     stream = FAULTS[args.fault](_stamp(base, start_ms), args.fault_every, TOPIC_KINDS[args.fault_topic])
     recording = None
     if args.record:

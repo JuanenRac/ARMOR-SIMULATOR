@@ -3,19 +3,20 @@
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 
 ARMOR-SERVER takes the messages of the nodes by two roads (HTTP and MQTT) with different code behind each, and only this one exercises the second: the topic is the one of
-the real node and the payload the same JSON. It is opt-in and explicit: a broker is chosen with `--mqtt-url`, and one that is not on this machine or a private network is refused
-unless `--mqtt-allow-network` says it is meant (a simulation must not reach a real installation by accident). `paho-mqtt` is an optional extra (`pip install paho-mqtt`),
+the real node and the payload the same JSON. It is opt-in and explicit: a broker is chosen with `--mqtt-url`, and one that is not on this machine is refused
+unless `--allow-network` (or `--mqtt-allow-network`) says it is meant (a simulation must not reach a real installation by accident). `paho-mqtt` is an optional extra (`pip install paho-mqtt`),
 imported only when a broker is used; the user and the password of the broker never travel on the command line (a file or ARMOR_MQTT_PASSWORD).
 """
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import threading
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlparse
+
+from .publisher import is_loopback
 
 
 class MqttOutError(RuntimeError):
@@ -23,7 +24,7 @@ class MqttOutError(RuntimeError):
 
 
 def check_broker_url(url: str, allow_network: bool = False) -> tuple[str, int]:
-    """(host, port) of mqtt://host[:port]; the host must be this machine or a private network address unless `allow_network`."""
+    """(host, port) of mqtt://host[:port]; the host must be this machine unless `allow_network`."""
     parsed = urlparse(url)
     if parsed.scheme not in ("mqtt", "tcp") or not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
         raise MqttOutError("the broker address is mqtt://host[:port], with no user, password or path (they have their own options)")
@@ -32,19 +33,9 @@ def check_broker_url(url: str, allow_network: bool = False) -> tuple[str, int]:
         port = parsed.port or 1883
     except ValueError:
         raise MqttOutError("the port of the broker is not valid") from None
-    if not allow_network and not _is_local(host):
-        raise MqttOutError(f"{host} is not this machine or a private network address: add --mqtt-allow-network if you really mean to publish there")
+    if not allow_network and not is_loopback(host):
+        raise MqttOutError(f"{host} is not this machine: add --allow-network (or --mqtt-allow-network) if you really mean to publish there")
     return host, port
-
-
-def _is_local(host: str) -> bool:
-    if host == "localhost" or host.endswith(".local") or "." not in host and ":" not in host:
-        return True
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return False
-    return address.is_loopback or address.is_private or address.is_link_local
 
 
 class MqttSink:
@@ -96,6 +87,9 @@ class MqttSink:
             raise MqttOutError(f"the broker did not take {topic}: {error}") from None
         if getattr(info, "rc", 0) not in (0, None):
             raise MqttOutError(f"the broker refused {topic} (code {info.rc})")
+        confirmed = getattr(info, "is_published", None)
+        if confirmed is not None and not confirmed():
+            raise MqttOutError(f"the broker did not confirm {topic} within {self._wait_s:g} s")
         self.published += 1
 
     def close(self) -> None:

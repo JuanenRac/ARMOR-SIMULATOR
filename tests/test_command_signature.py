@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import _paths  # noqa: F401
 import json
 import unittest
 from pathlib import Path
@@ -81,9 +82,6 @@ class SimulatedPanelWithAKey(unittest.TestCase):
             self.assertIsNone(panel.handle_raw(text, 5))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TrailingLineBreak(unittest.TestCase):
     """The firmware takes a payload only when it ends exactly with the closing brace, and a key only when it has exactly 64 characters."""
@@ -119,3 +117,6 @@ class SharedFile(unittest.TestCase):
             with self.subTest(case["name"]):
                 self.assertNotEqual(verify(case["payload"], case["node_key"], NonceMemory()), "ok")
 
+
+if __name__ == "__main__":
+    unittest.main()

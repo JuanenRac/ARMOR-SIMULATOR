@@ -1,6 +1,6 @@
 # Fake IP cameras
 
-`--camera-port PORT` plays IP cameras over HTTP instead of emitting messages, so the code that fetches a camera's still picture (the server's camera preview, the snapshot of an event, the movement service that asks the server for a frame) can be tried without a camera.
+`--camera-port PORT` plays IP cameras over HTTP instead of emitting messages, so the code that fetches a camera's still picture (the server's camera preview, the snapshot of an event) can be tried without a camera. The movement service takes its frames from the RTSP stream, so it cannot be tried this way.
 
 ```powershell
 $env:PYTHONPATH = "src"

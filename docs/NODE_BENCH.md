@@ -42,7 +42,7 @@ twice and a slow link; a recording of the traffic of a server played again (`exa
 for the same reason); two fake IP cameras (a walker, and one that answers an error on purpose) configured in the server by its own route, whose picture reaches the preview of the server through a ticket as a real PNG while the broken one is a clean refusal; and, when `mosquitto` is installed (`--mosquitto auto`) and `paho-mqtt` too, a node that exists only on the broker. It removes its temporary folder and stops only
 the processes it started.
 
-The workflow `Simulation bench` runs it on every push and once a week. What it does not replace: the Docker image, its healthcheck and the real Mosquitto settings of the CM5 profile.
+The workflow `Simulation bench` runs it on every push and when started by hand. What it does not replace: the Docker image, its healthcheck and the real Mosquitto settings of the CM5 profile.
 
 ## 3. The MQTT shim: the message code of a node, publishing
 

@@ -179,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         for target in (args.md, args.csv):
             if target is not None and target.exists():
                 raise buses.BusError(f"{target} exists already; it is never overwritten")
-        driver = args.driver.split()
+        driver = node_bench.split_driver(args.driver)
         result = sweep(args.bus, list(range(args.first_seed, args.first_seed + args.seeds)), lambda cases: node_bench.run_driver(driver, cases),
                        load_retained(args.retain), tuple(args.fault) if args.fault else None)
         if args.md:

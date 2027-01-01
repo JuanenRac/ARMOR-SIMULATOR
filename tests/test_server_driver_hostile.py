@@ -7,6 +7,7 @@ The server is a stand-in on the loopback whose answers the test chooses, so ever
 
 from __future__ import annotations
 
+import _paths  # noqa: F401
 import socket
 import threading
 import unittest
@@ -251,7 +252,7 @@ class DriveFailureTests(unittest.TestCase):
         self.now += seconds
 
     def run_drive(self, routes: dict[tuple[str, str], Answers], send: Any, **options: Any) -> Any:
-        self.server = served(routes)
+        self.server = served({("GET", "/api/v1/status"): Answers(200, b'{"mode": "disarmed"}'), **routes})
         session = Session(self.server.origin, timeout=3.0, track_clock=False)
         return drive(scenario_with_modes(), session, ingest_url=self.server.origin, ingest_token="tok", clock=self.clock, sleep=self.sleep, send=send, settle_s=0, **options)
 

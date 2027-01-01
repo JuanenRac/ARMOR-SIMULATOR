@@ -35,7 +35,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 from .alarm_scenarios import Scenario, build_stream, mode_at, verify_alarms
-from .publisher import DeliveryError, post
+from .publisher import DeliveryError, NoRedirects, post
 
 SERVER_MODES = ("away", "home", "night")
 
@@ -66,7 +66,7 @@ class Session:
         self.origin = origin.rstrip("/")
         self.timeout = timeout
         self.track_clock = track_clock
-        self._opener = build_opener(HTTPCookieProcessor(CookieJar()))
+        self._opener = build_opener(HTTPCookieProcessor(CookieJar()), NoRedirects())
         self.server_offset_ms = 0
 
     def call(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
@@ -208,6 +208,22 @@ def _observed(alarms: dict[str, Any], t0_server_ms: float) -> list[dict[str, Any
     return sorted((entry for entry in seen.values() if entry["t_s"] >= -1), key=lambda entry: entry["t_s"])
 
 
+def require_disarmed(session: Any) -> None:
+    """Every check that chooses modes starts from disarmed and ends disarmed, so it never changes what the owner had chosen."""
+    status = session.call("GET", "/api/v1/status") or {}
+    if status.get("mode") != "disarmed":
+        raise DriverError(f"the server is not disarmed (mode {status.get('mode')!r}, arming mode {status.get('arming_mode')!r}): disarm it first; nothing was changed")
+
+
+def disarm_again(session: Any, pin: str | None) -> str:
+    """Leaves the server disarmed, as the run found it; the reason when it cannot be done, '' when it was."""
+    try:
+        session.call("POST", "/api/v1/mode", {"mode": "disarmed", **({"pin": pin} if pin else {})})
+    except Exception as error:   # noqa: BLE001 - whatever stopped it, the person has to be told
+        return f"the server could NOT be disarmed again ({error}): disarm it by hand"
+    return ""
+
+
 def drive(
     scenario: Scenario, session: Session, *, ingest_url: str, ingest_token: str, per_node: bool = False, apply_modes: bool = False, pin: str | None = None, health_every: int = 5,
     settle_s: float = 3.0, clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep, send: Callable[..., int] = post, backup_dir: Path | None = None,
@@ -220,6 +236,8 @@ def drive(
     state: dict[str, Any] = session.call("GET", "/api/v1/alarm/modes") or {}
     if wants_modes and not state.get("enabled"):
         raise DriverError("the scenario uses the home or night mode and the arming modes are off in the server: an administrator turns them on in Studio (Configuration > Security) and the run is repeated")
+    if changes:
+        require_disarmed(session)
     before: dict[str, Any] = {key: state[key] for key in ("modes", "schedule", "panel_map") if key in state}
     saved: Path | None = None
     if apply_modes:
@@ -244,8 +262,19 @@ def drive(
             raise DriverError(f"the modes defined in the server ({theirs}) are not what the scenario needs ({mine}); add --apply-modes to define them (an administrator account)")
 
     try:
-        return _play(scenario, checked, zone_notes, changes, session, log, ingest_url=ingest_url, ingest_token=ingest_token, per_node=per_node, pin=pin, health_every=health_every,
-                     settle_s=settle_s, clock=clock, sleep=sleep, send=send)
+        result = _play(scenario, checked, zone_notes, changes, session, log, ingest_url=ingest_url, ingest_token=ingest_token, per_node=per_node, pin=pin, health_every=health_every,
+                       settle_s=settle_s, clock=clock, sleep=sleep, send=send)
+    except BaseException as failure:
+        left = disarm_again(session, pin) if changes else ""
+        if left:
+            raise DriverError(f"{failure}; and {left}") from failure
+        raise
+    else:
+        left = disarm_again(session, pin) if changes else ""
+        if left:
+            raise DriverError(left)
+        log.append("the server is disarmed again")
+        return result
     finally:
         if saved is not None:
             _put_back_modes(session, before, saved, log)
@@ -269,7 +298,14 @@ def _play(
     start_ms = int(clock() * 1000)
     t0 = clock()
     pending = list(changes)
-    for second, batch in _seconds(build_stream(scenario, health_every)):
+    batches: dict[int, list[tuple[str, dict[str, Any]]]] = {}
+    for at_second, messages in _seconds(build_stream(scenario, health_every)):
+        batches.setdefault(at_second, []).extend(messages)
+    # every second of the scenario is walked, not only those with messages: a mode chosen while every node is silent travels all the same
+    for second in range(max([scenario.duration_s, *(key + 1 for key in batches)])):
+        batch = batches.get(second, [])
+        if not batch and not (pending and pending[0][0] <= second):
+            continue
         wait = t0 + second - clock()
         if wait > 0:
             sleep(wait)
@@ -291,6 +327,8 @@ def _play(
                 send(ingest_url, ingest_token, kind, {**payload, "timestamp_ms": int(payload["timestamp_ms"]) + start_ms}, per_node=per_node)
             except DeliveryError as error:
                 raise DriverError(str(error)) from None
+    if pending:
+        raise DriverError("mode changes of the scenario were never sent: " + ", ".join(f"{mode} at second {at}" for at, mode in pending))
     end = t0 + scenario.duration_s + settle_s
     if end - clock() > 0:
         sleep(end - clock())
