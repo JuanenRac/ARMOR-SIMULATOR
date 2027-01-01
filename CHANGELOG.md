@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The README no longer repeats the paragraph about the other nodes.
+
 - The README says what the broker option does and which machines are reached, counts five scenarios and no longer repeats a paragraph.
 
 ### Added
