@@ -49,6 +49,13 @@ EXTRA=""
 # A fault that breaks the contract on purpose needs the explicit permission of the owner.
 [ "${ARMOR_SIM_ALLOW_INVALID:-}" = "1" ] && EXTRA="$EXTRA --allow-invalid"
 
+# Only this machine is reached without asking: the server of the compose file is the one this container is for; any other needs ARMOR_SIM_ALLOW_NETWORK=1.
+case "$URL" in
+  http://127.0.0.1*|http://localhost*|https://127.0.0.1*|https://localhost*) ;;
+  http://server:18080) EXTRA="$EXTRA --allow-network" ;;
+  *) [ "${ARMOR_SIM_ALLOW_NETWORK:-}" = "1" ] && EXTRA="$EXTRA --allow-network" ;;
+esac
+
 run_node() {
   # shellcheck disable=SC2086
   set -- armor-simulator --node-id "$PREFIX-$1" --seed "$(( SEED + $1 ))" --scenario "$SCENARIO" --light "$LIGHT" --count "$ROUND_SAMPLES" \
@@ -58,6 +65,7 @@ run_node() {
 }
 
 round=0
+any_failed=0
 while :; do
   round=$(( round + 1 ))
   pids=""
@@ -68,10 +76,14 @@ while :; do
     pids="$pids $!"
     n=$(( n + 1 ))
   done
-  for pid in $pids; do wait "$pid" || failed=1; done
+  for pid in $pids; do wait "$pid" || { failed=1; any_failed=1; }; done
   [ "${ARMOR_SIM_DRY_RUN:-}" = "1" ] && [ "$round" -ge 1 ] && break
   if [ "$ROUNDS" -ne 0 ] && [ "$round" -ge "$ROUNDS" ]; then break; fi
   # The server may be restarting: say so, wait and go on with the next round instead of leaving the bench dead.
   [ "$failed" -eq 0 ] || { echo "armor-bench: a round failed (the server may be restarting); trying again in ${RETRY_S}s" >&2; sleep "$RETRY_S"; }
 done
+if [ "$ROUNDS" -ne 0 ] && [ "$any_failed" -ne 0 ]; then
+  echo "armor-bench: at least one round failed ($round round(s) run)" >&2
+  exit 1
+fi
 echo "armor-bench: done after $round round(s)"

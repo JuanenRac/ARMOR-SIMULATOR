@@ -32,6 +32,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .command_signature import NonceMemory, verify
+from .server_driver import disarm_again, require_disarmed
 
 BEHAVIORS = ("accept", "refuse", "silent", "accept_delayed")
 ACCEPTING = ("accept", "accept_delayed")   # the behaviours whose answer says accepted
@@ -247,6 +248,9 @@ def verify_panel_map(
     others = _other_panels(session, panel.node_id)   # one of the cases leaves the list out, which is every panel
     if others:
         return [others], log
+    armed = _not_disarmed(session)
+    if armed:
+        return [armed], log
     raw_map = first.get("panel_map")
     original_panel_map: dict[str, Any] = raw_map if isinstance(raw_map, dict) else {}
     base = {"modes": first.get("modes"), **({"schedule": first.get("schedule")} if first.get("schedule") is not None else {})}
@@ -299,13 +303,20 @@ def verify_panel_map(
     finally:
         try:
             put(original_panel_map)
-            restore: dict[str, Any] = {"mode": "disarmed"}
-            if pin:
-                restore["pin"] = pin
-            session.call("POST", "/api/v1/mode", restore)
-        except Exception:   # noqa: BLE001, S110 - best effort: the document is left as the last step left it
-            pass
+        except Exception as error:   # noqa: BLE001 - said, never swallowed
+            problems.append(f"the mapping of the panels could NOT be put back ({error}): it was {json.dumps(original_panel_map)}")
+        left = disarm_again(session, pin)
+        if left:
+            problems.append(left)
     return problems, log
+
+
+def _not_disarmed(session: Any) -> str:
+    try:
+        require_disarmed(session)
+    except Exception as error:   # noqa: BLE001 - without knowing the mode nothing is chosen
+        return str(error)
+    return ""
 
 
 def _other_panels(session: Any, node_id: str) -> str:
@@ -335,6 +346,9 @@ def verify_panel_sync(
     others = _other_panels(session, panel.node_id)
     if others:
         return [others], log
+    armed = _not_disarmed(session)
+    if armed:
+        return [armed], log
     original = panel.behavior
     try:
         for behavior in behaviors:
@@ -386,14 +400,10 @@ def verify_panel_sync(
                 elif open_alarms and (open_alarms[0].get("severity") != "high" or open_alarms[0].get("silent")):
                     problems.append(f"{where}: the alarm {ALARM_CODE!r} must be high and not silent")
                 log.append(f"{where}: the report says {sync.get('status')}, the panel received {len(arms)} arm(s)")
-        # a restored state: the server disarmed, the panel as it was
-        disarm_last: dict[str, Any] = {"mode": "disarmed"}
-        if pin:
-            disarm_last["pin"] = pin
-        try:
-            session.call("POST", "/api/v1/mode", disarm_last)
-        except Exception:   # noqa: BLE001, S110 - best effort: the system is left as the last step left it
-            pass
     finally:
+        # a restored state, also when a step broke off: the server disarmed, the panel as it was
         panel.behavior = original
+        left = disarm_again(session, pin)
+        if left:
+            problems.append(left)
     return problems, log

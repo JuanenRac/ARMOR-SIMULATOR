@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `--allow-network`: one option for a server or broker on another machine.
+- Simulated nodes say the contracts version they were built against (`--node-contract` changes it).
+- `--panel-key-file`: the simulated panel takes only commands the server signed.
+
+### Fixed
+
+- `--drive-server` and the panel checks start only from a disarmed server, leave it disarmed also when they break off, and say when they cannot.
+- A mode change during a silence of the nodes is now sent.
+- Only this machine is reached without asking, over HTTP and MQTT; redirects are not followed with a token or session.
+- A message the broker never confirmed is no longer counted as published.
+- The container bench ends with an error when a round failed.
+- The energy model shows as many battery modules as configured; a decimal number of modules is refused when read.
+- Node bench drivers in folders with spaces start.
+- Recordings and scenarios with Unicode line separators inside a text are read.
+- The bench closes the server log before removing its folder.
+- Test files run on their own and the node check covers every kind of node; documents and the architecture figure corrected.
+
 ### Changed
 
 - The test counts and figures of the README match what runs now.

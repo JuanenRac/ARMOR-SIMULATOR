@@ -7,8 +7,9 @@ python -m armor_simulator --count 20 --scenario crossing --seed 1 --validate
 
 Each output line is an MQTT-ready envelope `{"topic": ..., "payload": ...}` with
 stable key order, so the same command always prints the same lines. Nothing is
-transmitted unless you ask for it: publishing to a broker is deliberately not
-built in, so a test can never reach a production broker by accident.
+transmitted unless you ask for it (`--server-url`, `--mqtt-url`), and only this
+machine is reached without asking: any other server or broker needs
+`--allow-network`, so a test does not reach a real installation by accident.
 
 ## Options
 
@@ -27,7 +28,7 @@ built in, so a test can never reach a production broker by accident.
 | `--info` | Also emit what each radar node says about itself (`armor/node/<id>/info`: a name, a firmware, an address of a private network and the port of its panel), at the start and every 30 samples. The server takes it from the broker only |
 | `--alarm-node ID` | Also emit the state of a simulated alarm panel (`armor/alarm/<id>/state`, every sample): disarmed, a delay to leave, armed, a person at the door, the siren and disarmed again, over 120 samples. It walks a fixed timeline and does not answer orders (for that see `--verify-panel-sync`) |
 | `--network-node ID` | Also emit the state of a simulated network watcher (`armor/network/<id>/state`, every 5 samples): a router, a laptop that is on and off, a printer that joins half way through, and the internet |
-| `--mqtt-url`, `--mqtt-user`, `--mqtt-password-file`, `--mqtt-allow-network` | Also publish every message on an MQTT broker with its topic, the way the nodes do (QoS 1); it needs `pip install paho-mqtt`. The broker must be this machine or a private network address unless you add `--mqtt-allow-network`; the password comes from `ARMOR_MQTT_PASSWORD` or a file, never from the command line. With `--verify-panel-sync` the same option names the broker of the server instead |
+| `--mqtt-url`, `--mqtt-user`, `--mqtt-password-file`, `--mqtt-allow-network` | Also publish every message on an MQTT broker with its topic, the way the nodes do (QoS 1); it needs `pip install paho-mqtt`. The broker must be this machine unless you add `--allow-network` (or `--mqtt-allow-network`, for the broker alone); the password comes from `ARMOR_MQTT_PASSWORD` or a file, never from the command line. With `--verify-panel-sync` the same option names the broker of the server instead |
 | `--camera-port`, `--camera-config`, `--camera-host`, `--camera-allow-network`, `--camera-password-file`, `--camera-seconds` | Instead of emitting messages, play fake IP cameras over HTTP: each answers its snapshot address with a grey PNG that changes like a scene, with an optional Basic or Digest login and faults on purpose ([FAKE_CAMERAS.md](FAKE_CAMERAS.md)); the password only from `ARMOR_FAKE_CAMERA_PASSWORD` or a file |
 | `--fault`, `--fault-every` | Inject a repeatable fault (below) |
 | `--record` | Also write every emitted message to a JSON-lines file, to play it again later; an existing file is never overwritten, so a recording is not lost by mistake |

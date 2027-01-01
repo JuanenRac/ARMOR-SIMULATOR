@@ -248,9 +248,6 @@ class InvalidFaultReportTests(unittest.TestCase):
         self.assertIn("3 were refused and 0 were accepted", err)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class FaultTopicTests(unittest.TestCase):
     """--fault-topic limits a fault to one kind of message; the others go through untouched."""
@@ -295,3 +292,7 @@ class FaultTopicTests(unittest.TestCase):
         solar = [m for m in got if m["topic"].startswith("armor/solar/")]
         self.assertEqual(len(electrical), 6)    # 4 samples, samples 0 and 2 twice
         self.assertEqual(len(solar), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

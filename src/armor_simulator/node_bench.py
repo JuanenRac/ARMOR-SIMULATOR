@@ -91,6 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def split_driver(text: str) -> list[str]:
+    """The command of a driver: a file that exists is taken whole (its folder may have spaces), anything else is a program and its arguments."""
+    return [text] if Path(text).is_file() else text.split()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -116,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.driver:
             print("--driver is needed (or --record to only write the cases)", file=sys.stderr)
             return 2
-        report = compare(cases, run_driver(args.driver.split(), cases))
+        report = compare(cases, run_driver(split_driver(args.driver), cases))
         if args.report:
             if args.report.exists():
                 raise buses.BusError(f"{args.report} exists already; it is never overwritten")

@@ -8,11 +8,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import http.client
+import ipaddress
 import json
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROUTES = {"telemetry": "/api/v1/telemetry", "health": "/api/v1/health", "solar": "/api/v1/solar", "electrical": "/api/v1/electrical/readings", "alarm": "/api/v1/alarm/state", "network": "/api/v1/network/state"}
 
@@ -24,6 +25,26 @@ def kind_of(topic: str) -> str | None:
             return kind
     leaf = topic.rsplit("/", 1)[1]
     return leaf if leaf in ("telemetry", "health") else None
+
+
+class NoRedirects(HTTPRedirectHandler):
+    """A token or a session travels in the request: an answer that sends it somewhere else is refused instead of followed."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001 - the signature of the standard library
+        return None
+
+
+urlopen = build_opener(NoRedirects()).open
+
+
+def is_loopback(host: str) -> bool:
+    """Whether a host name or address is this machine: the only one a simulation reaches without being told to."""
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 class DeliveryError(RuntimeError):

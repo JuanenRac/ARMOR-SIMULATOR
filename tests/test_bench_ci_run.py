@@ -178,9 +178,6 @@ class Run(unittest.TestCase):
         self.assertEqual(stop.exception.code, 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class PrivateBroker(unittest.TestCase):
     def test_on_linux_a_broker_that_is_a_file_is_copied_into_the_working_folder_and_anything_else_is_used_as_it_is(self) -> None:
@@ -199,3 +196,7 @@ class PrivateBroker(unittest.TestCase):
                 self.assertEqual(bench_ci.private_broker("mosquitto", work), "mosquitto", "a name that is not a file is left to the system")
             with mock.patch.object(bench_ci.sys, "platform", "win32"):
                 self.assertEqual(bench_ci.private_broker(str(original), work), str(original))
+
+
+if __name__ == "__main__":
+    unittest.main()

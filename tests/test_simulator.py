@@ -281,9 +281,6 @@ class SolarTests(unittest.TestCase):
         self.assertNotIn("armor/solar/", run("--count", "5")[1])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ElectricalTests(unittest.TestCase):
     @unittest.skipUnless(HAS_ARMOR_COMMON, "needs a sibling ARMOR-COMMON checkout")
@@ -328,3 +325,7 @@ class OutageAndRefusalTests(unittest.TestCase):
         self.assertIn("contract", explain_refusal(422))
         self.assertIn("rate limiting", explain_refusal(429))
         self.assertIn("settings", explain_refusal(418))
+
+
+if __name__ == "__main__":
+    unittest.main()

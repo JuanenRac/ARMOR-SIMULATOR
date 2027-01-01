@@ -138,6 +138,8 @@ def bank_from(document: object) -> Bank:
             values[name] = tuple(value)
         elif isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f"{name} must be a number")
+        elif name == "modules" and not isinstance(value, int):
+            raise ValueError("modules must be a whole number")
         else:
             values[name] = value
     try:

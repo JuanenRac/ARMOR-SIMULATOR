@@ -562,7 +562,7 @@ def load_observed(path: Path | str) -> list[dict[str, Any]]:
         text = path.read_text(encoding="utf-8")
         if len(text) > MAX_FILE_BYTES:
             raise ScenarioError(f"{path.name} is larger than {MAX_FILE_BYTES} bytes")
-        raw = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants) if text.lstrip().startswith("[") else [json.loads(line, object_pairs_hook=_no_duplicates, parse_constant=_no_constants) for line in text.splitlines() if line.strip()]
+        raw = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants) if text.lstrip().startswith("[") else [json.loads(line, object_pairs_hook=_no_duplicates, parse_constant=_no_constants) for line in text.split("\n") if line.strip()]
     except OSError as error:
         raise ScenarioError(f"cannot read {path}: {error.strerror or error}") from None
     except (UnicodeDecodeError, json.JSONDecodeError) as error:

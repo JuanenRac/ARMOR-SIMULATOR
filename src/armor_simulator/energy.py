@@ -298,8 +298,10 @@ def energy_messages(node_id: str, config: dict[str, Any], seed: int, steps: int,
                     "warnings": [] if row["mains"] else ["line_fail"]}
         yield f"armor/solar/{node_id}/axpert-1/state", inverter
         stack = []
-        for n, module in enumerate(battery_base["stack"]):
-            cells = [round(v_cell + offset, 3) for offset in offsets[n]]
+        for n in range(bat["modules"]):
+            template = battery_base["stack"][n % len(battery_base["stack"])]
+            module = {**template, "n": n + 1}
+            cells = [round(v_cell + offset, 3) for offset in offsets[n % len(offsets)]]
             stack.append({**module, "voltage_v": round(sum(cells), 3), "current_a": round(current / bat["modules"], 2), "soc_percent": round(soc), "state": "Charge" if current > 0.05 else "Dischg" if current < -0.05 else "Idle",
                           "cells_v": cells, "capacity_ah": round(bat["module_ah"] * soc / 100, 1), "full_capacity_ah": bat["module_ah"], "cycles": int(row["cycles"])})
         yield f"armor/solar/{node_id}/us3000-1/state", {

@@ -2,6 +2,7 @@
 # GPL-3.0-or-later - see LICENSE
 """The publisher of the simulator on a broker, tried with a stand-in for the client of the broker: every way to open, publish and close that does not need a real broker, and the checks of
 the address of the broker."""
+import _paths  # noqa: F401
 import json
 import sys
 import unittest
@@ -129,11 +130,15 @@ class MqttSinkTests(unittest.TestCase):
 
 
 class BrokerAddressTests(unittest.TestCase):
-    def test_local_and_private_addresses_are_allowed_and_the_default_port_is_1883(self):
-        for url in ("mqtt://localhost", "mqtt://127.0.0.1", "mqtt://192.168.0.10:1884", "mqtt://broker.local", "mqtt://broker", "mqtt://[::1]"):
+    def test_only_this_machine_is_allowed_without_asking_and_the_default_port_is_1883(self):
+        for url in ("mqtt://localhost", "mqtt://127.0.0.1", "mqtt://127.0.0.1:1884", "mqtt://[::1]"):
             host, port = check_broker_url(url, False)
             self.assertTrue(host)
             self.assertIn(port, (1883, 1884))
+        for url in ("mqtt://192.168.0.10:1884", "mqtt://broker.local", "mqtt://broker"):
+            with self.assertRaises(MqttOutError):
+                check_broker_url(url, False)
+            self.assertTrue(check_broker_url(url, True))
 
     def test_a_public_address_needs_the_option_that_says_so(self):
         with self.assertRaises(MqttOutError) as caught:

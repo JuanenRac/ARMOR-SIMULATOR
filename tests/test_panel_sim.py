@@ -9,6 +9,7 @@ The real server is what `--verify-panel-sync` is pointed at in a machine that ha
 
 from __future__ import annotations
 
+import _paths  # noqa: F401
 import contextlib
 import io
 import unittest

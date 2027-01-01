@@ -7,6 +7,7 @@ The server here is a small stand-in on the loopback that answers the routes the 
 
 from __future__ import annotations
 
+import _paths  # noqa: F401
 import contextlib
 import io
 import json
@@ -34,6 +35,7 @@ class FakeServer:
         self.schedule: list[Any] = []
         self.panel_map: dict[str, Any] = {}
         self.mode_refusal: tuple[int, str] | None = None
+        self.start_mode = "disarmed"
         self.login_status = 201
         self.alarms: list[dict[str, Any]] = []
         self.counter = 0
@@ -59,6 +61,8 @@ class FakeServer:
                 owner.calls.append(("GET", self.path, None))
                 if self.path == "/api/v1/alarm/modes":
                     self._answer(200, {"enabled": owner.enabled, "revision": 3, "modes": owner.modes, "schedule": owner.schedule, "panel_map": owner.panel_map})
+                elif self.path == "/api/v1/status":
+                    self._answer(200, {"mode": owner.start_mode})
                 elif self.path == "/api/v1/alarms":
                     self._answer(200, {"active": owner.alarms, "recent": []})
                 else:
@@ -206,7 +210,7 @@ class DriveTests(unittest.TestCase):
         result = self.run_scenario(scenario, apply_modes=True)
         self.assertEqual(result.problems, [])
         orders = [(call[2]["mode"]) for call in self.server.calls if call[1] == "/api/v1/mode"]
-        self.assertEqual(orders, ["home", "night"])
+        self.assertEqual(orders, ["home", "night", "disarmed"])
         put = next(call for call in self.server.calls if call[0] == "PUT")
         self.assertEqual(put[2]["revision"], 3)
         self.assertEqual(put[2]["modes"]["home"], {"defends": ["node:n1"]})

@@ -274,9 +274,9 @@ class FakeClient:
 
 class Broker(unittest.TestCase):
     def test_which_hosts_are_local(self):
-        for url in ("mqtt://127.0.0.1", "mqtt://localhost:1884", "mqtt://192.168.0.5", "mqtt://mosquitto", "mqtt://broker.local", "tcp://10.0.0.2:1883"):
+        for url in ("mqtt://127.0.0.1", "mqtt://localhost:1884", "tcp://127.0.0.2:1883"):
             check_broker_url(url)
-        for url in ("mqtt://8.8.8.8", "mqtt://broker.example.com"):
+        for url in ("mqtt://192.168.0.5", "mqtt://mosquitto", "mqtt://broker.local", "tcp://10.0.0.2:1883", "mqtt://8.8.8.8", "mqtt://broker.example.com"):
             with self.assertRaises(MqttOutError):
                 check_broker_url(url)
             self.assertEqual(check_broker_url(url, allow_network=True)[1], 1883)

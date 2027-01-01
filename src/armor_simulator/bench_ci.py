@@ -222,6 +222,7 @@ def run(server_dir: Path, mosquitto: str | None, shim_driver: str | None = None,
     (work / "data" / "security-settings.json").write_text(json.dumps({"settings": {"cameras.allow_public_hosts": True, "devices.allow_loopback": True}}), encoding="utf-8")
     children: list[subprocess.Popen] = []
     broker_port = None
+    logs: list = []
     try:
         if mosquitto:
             program = shutil.which("mosquitto") if mosquitto == "auto" else mosquitto
@@ -236,6 +237,7 @@ def run(server_dir: Path, mosquitto: str | None, shim_driver: str | None = None,
             elif mosquitto != "auto":
                 raise BenchError(f"{mosquitto} is not a program")
         log = (work / "server.log").open("w", encoding="utf-8")
+        logs.append(log)
         children.append(subprocess.Popen([node, str(entry)], cwd=server_dir, env=env, stdout=log, stderr=subprocess.STDOUT))  # noqa: S603
         base = f"http://127.0.0.1:{port}"
         try:
@@ -350,6 +352,8 @@ def run(server_dir: Path, mosquitto: str | None, shim_driver: str | None = None,
                 child.wait(10)
             except subprocess.TimeoutExpired:
                 child.kill()
+        for log in logs:
+            log.close()   # an open file keeps Windows from removing the folder
         shutil.rmtree(work, ignore_errors=True)
         os.environ.pop("ARMOR_INGEST_TOKEN", None)
 

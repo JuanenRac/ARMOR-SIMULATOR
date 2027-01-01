@@ -75,7 +75,7 @@ def load_recording(path: Path, max_bytes: int = MAX_BYTES, accepted_only: bool =
     except UnicodeDecodeError:
         raise RecordingError(f"{path.name} is not UTF-8 text") from None
     messages: list[Message] = []
-    for number, line in enumerate(text.splitlines(), 1):
+    for number, line in enumerate(text.split("\n"), 1):
         if not line.strip():
             continue
         try:

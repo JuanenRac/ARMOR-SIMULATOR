@@ -82,9 +82,7 @@ class ShimCommandTests(unittest.TestCase):
         self.assertIn("a track left its box", err)
 
     def test_each_kind_of_node_builds_its_own_lines(self):
-        for node in ("solar", "hmi", "alarm", "meter"):
-            if node not in node_shim.NODES:
-                continue
+        for node in node_shim.NODES:
             with self.subTest(node=node):
                 code, _out, _err, run = self.run_main("--node", node, "--frames", "3", messages=[])
                 self.assertEqual(code, 2, "an empty answer cannot match the rounds that went in")

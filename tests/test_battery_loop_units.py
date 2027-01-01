@@ -2,6 +2,7 @@
 # GPL-3.0-or-later - see LICENSE
 """The parts of the battery-writing loop that need neither the real server nor a broker: the fake console, the node that answers arm, execute and cancel, the administrator that
 signs in and proves themselves again against a server on the loopback, and the wait for a condition."""
+import _paths  # noqa: F401
 import json
 import sys
 import threading

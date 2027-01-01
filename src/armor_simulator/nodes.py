@@ -24,9 +24,15 @@ def _octet(node_id: str, low: int = 20, high: int = 200) -> int:
     return low + zlib.crc32(node_id.encode()) % (high - low)
 
 
-def info(node_id: str, sample: int, firmware: str = "0.0.0") -> dict:
+#: The version of the contracts the radar firmware says it was checked against (ARMOR-NODE-RADAR, main/contract_version.hpp); a test of that number belongs to ARMOR-COMMON.
+CONTRACT_VERSION = "0.8.1.6"
+
+
+def info(node_id: str, sample: int, firmware: str = "0.0.0", contract: str | None = None) -> dict:
     """What a field node says about itself (armor/node/<id>/info): a name, the firmware, an address on a private network and the port of its web panel."""
-    return {"node_id": node_id, "timestamp_ms": sample * 1000, "name": f"Simulated {node_id}"[:48], "firmware": firmware, "ip": f"192.168.0.{_octet(node_id)}", "port": 80}
+    said = CONTRACT_VERSION if contract is None else contract
+    return {"node_id": node_id, "timestamp_ms": sample * 1000, "name": f"Simulated {node_id}"[:48], "firmware": firmware, "ip": f"192.168.0.{_octet(node_id)}", "port": 80,
+            **({"contract": said} if said else {})}
 
 
 def alarm_state(node_id: str, sample: int) -> dict:
