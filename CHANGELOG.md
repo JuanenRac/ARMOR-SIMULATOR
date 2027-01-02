@@ -4,18 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.4.5] - Signed commands for the simulated panel and honest publish counts
+
 - The README no longer repeats the paragraph about the other nodes.
-
 - The README says what the broker option does and which machines are reached, counts five scenarios and no longer repeats a paragraph.
-
-### Added
-
+- ### Added
 - `--allow-network`: one option for a server or broker on another machine.
 - Simulated nodes say the contracts version they were built against (`--node-contract` changes it).
 - `--panel-key-file`: the simulated panel takes only commands the server signed.
-
-### Fixed
-
+- ### Fixed
 - `--drive-server` and the panel checks start only from a disarmed server, leave it disarmed also when they break off, and say when they cannot.
 - A mode change during a silence of the nodes is now sent.
 - Only this machine is reached without asking, over HTTP and MQTT; redirects are not followed with a token or session.
@@ -26,9 +23,7 @@ All notable changes to this project are documented here.
 - Recordings and scenarios with Unicode line separators inside a text are read.
 - The bench closes the server log before removing its folder.
 - Test files run on their own and the node check covers every kind of node; documents and the architecture figure corrected.
-
-### Changed
-
+- ### Changed
 - The test counts and figures of the README match what runs now.
 
 ## [0.4.4] - The bench no longer touches the arming timetable or real panels
